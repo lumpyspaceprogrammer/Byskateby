@@ -1,0 +1,6 @@
+{
+  "name": "Passport 2026 — Creative Diary Portfolio",
+  "description": "An interactive 2026 creative passport and girly diary portfolio resting on a sunlit, messy-but-cute computer desk.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
