@@ -56,11 +56,18 @@ function loadSavedProfile(): PassportProfile {
       parsed.testimonials = DEFAULT_PASSPORT.testimonials;
     } else {
       if (Array.isArray(parsed.projects)) {
-        parsed.projects = parsed.projects.map((p) =>
-          p.id === 'githubby' && p.marginNote.includes('brass key')
-            ? { ...p, marginNote: DEFAULT_PASSPORT.projects[2].marginNote }
-            : p
-        );
+        parsed.projects = parsed.projects.map((p) => {
+          if (p.id === 'printyourfit' && p.linkUrl === 'https://github.com/skatebyrne') {
+            return { ...p, linkUrl: 'https://printyourfit.com' };
+          }
+          if (p.id === 'linux-cake' && p.linkUrl === 'https://github.com/skatebyrne') {
+            return { ...p, linkUrl: 'https://lumpyspaceprogrammer.github.io/linux-cake' };
+          }
+          if (p.id === 'githubby' && p.marginNote.includes('brass key')) {
+            return { ...p, marginNote: DEFAULT_PASSPORT.projects[2].marginNote };
+          }
+          return p;
+        });
       }
       if (Array.isArray(parsed.testimonials)) {
         parsed.testimonials = parsed.testimonials.map((t) => ({

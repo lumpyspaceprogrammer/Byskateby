@@ -147,7 +147,7 @@ export const DEFAULT_PASSPORT: PassportProfile = {
       marginNote: 'Try the pink French curve ruler on the left margin!',
       caption: 'Live bodice & skirt drafting grid',
       imageUrl: '/src/assets/images/project_petal_app_1797960771654.jpg',
-      linkUrl: 'https://github.com/skatebyrne',
+      linkUrl: 'https://printyourfit.com',
       linkLabel: 'View Case Study',
     },
     {
@@ -168,7 +168,7 @@ export const DEFAULT_PASSPORT: PassportProfile = {
       marginNote: 'Tap the frosted cupcake eraser on the right edge!',
       caption: 'Pastel command recipe cards & notes',
       imageUrl: '/src/assets/images/project_matcha_brand_1797960772704.jpg',
-      linkUrl: 'https://github.com/skatebyrne',
+      linkUrl: 'https://lumpyspaceprogrammer.github.io/linux-cake',
       linkLabel: 'Explore Linux Cake',
     },
     {

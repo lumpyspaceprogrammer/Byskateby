@@ -956,8 +956,8 @@ export function PassportBook({
           <a
             href={proj.linkUrl}
             target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--ink-primary)] underline underline-offset-4 hover:text-[var(--ink-accent)]"
+            rel="noopener noreferrer"
+            className="relative z-20 inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--ink-primary)] underline underline-offset-4 hover:text-[var(--ink-accent)] cursor-pointer"
           >
             {proj.linkLabel}
             <ArrowUpRight className="w-3.5 h-3.5" />
