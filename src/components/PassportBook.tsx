@@ -20,7 +20,6 @@ import { cozyAudio } from '../utils/audio';
 import {
   ApprovedStamp,
   BoardingBarcode,
-  BowCrestEmblem,
   SkillStampBadge,
   TinyHeartDoodle,
   VisitorInkMark,
@@ -30,8 +29,8 @@ export const TOTAL_SPREADS = 9; // 0 cover, 1 (p.02–03) intro, 2 (p.04–05) b
 
 const SPREAD_WIDTH = 948;
 const SPREAD_HEIGHT = 556;
-const COVER_WIDTH = 368;
-const COVER_HEIGHT = 526;
+const COVER_WIDTH = 386;
+const COVER_HEIGHT = 520;
 
 interface PassportBookProps {
   profile: PassportProfile;
@@ -115,7 +114,7 @@ export function PassportBook({
           className="relative flex items-center justify-center"
           style={{
             width: Math.round(COVER_WIDTH * coverScale),
-            height: Math.round((COVER_HEIGHT + 44) * coverScale),
+            height: Math.round((COVER_HEIGHT + 46) * coverScale),
           }}
         >
           <div
@@ -126,13 +125,13 @@ export function PassportBook({
               transform: `scale(${coverScale})`,
             }}
           >
-            {/* Satin Ribbon Bookmark peeking beneath the cover */}
+            {/* Satin Ribbon Bookmark peeking beneath the cover (tinted purple to match the bow) */}
             <button
               type="button"
               onClick={() => onGoToSpread(4)}
               title="Jump straight to bookmarked projects"
               aria-label="Open bookmarked projects"
-              className="absolute -bottom-11 left-[58%] -translate-x-1/2 z-0 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff0d8]"
+              className="absolute -bottom-11 left-[67%] -translate-x-1/2 z-0 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff0d8]"
             >
               <svg
                 viewBox="0 0 38 64"
@@ -140,69 +139,37 @@ export function PassportBook({
                 fill="none"
                 aria-hidden="true"
               >
-                <path d="M3 0H35V62L19 48L3 62V0Z" fill="var(--ribbon-color)" />
-                <path d="M10 0V53" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
-                <path d="M28 0V53" stroke="rgba(0,0,0,0.14)" strokeWidth="1" />
+                <path d="M3 0H35V62L19 48L3 62V0Z" fill="#8d66bf" />
+                <path d="M10 0V53" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
+                <path d="M28 0V53" stroke="rgba(0,0,0,0.16)" strokeWidth="1" />
               </svg>
             </button>
 
-            {/* Leather-Bound Cover */}
+            {/* Custom Illustrated / Embellished Cover Cutout */}
             <button
               type="button"
               onClick={() => onNext()}
-              className="group relative z-10 w-[368px] h-[526px] leather-cover rounded-r-[18px] rounded-l-[7px] book-shadow flex flex-col items-center justify-between px-8 py-9 text-center cursor-pointer transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#fff0d8]/80"
+              aria-label="Open Skate Byrne Passport 2026 Book"
+              className="group relative z-10 w-[386px] h-[520px] flex items-center justify-center cursor-pointer transition-transform duration-200 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#f47cc2]/60 rounded-[10px]"
             >
-              {/* Subtle spine groove */}
-              <div
-                className="absolute inset-y-0 left-0 w-4 rounded-l-[7px] opacity-85"
-                style={{ backgroundColor: 'var(--cover-spine)' }}
-                aria-hidden="true"
-              />
-              <div
-                className="absolute inset-y-0 left-4 w-px bg-white/25"
-                aria-hidden="true"
-              />
-
-              {/* Cream faux-stitch perimeter */}
-              <div
-                className="absolute inset-3.5 left-6 rounded-r-[12px] rounded-l-[3px] border border-dashed pointer-events-none"
-                style={{ borderColor: 'var(--cover-border)' }}
-                aria-hidden="true"
+              <img
+                src="/assets/aistudio/IMG_20261227_004715__1__9389b252.png"
+                alt="Skate Byrne cream cover with purple ribbon bow, green plumbob charm, and pastel rhinestone gems"
+                referrerPolicy="no-referrer"
+                draggable={false}
+                className="pointer-events-none select-none absolute max-w-none [filter:drop-shadow(0_22px_30px_rgba(66,36,28,0.34))_drop-shadow(0_6px_12px_rgba(66,36,28,0.2))]"
+                style={{
+                  width: '142.45%',
+                  left: '-22.25%',
+                  top: '-19.7%',
+                }}
               />
 
-              {/* Top Foil Title */}
-              <div className="relative z-10 pt-2 pl-2 space-y-1.5">
-                <p className="font-mono text-[10.5px] tracking-[0.26em] uppercase foil-text opacity-95">
-                  Creative Passport
-                </p>
-                <h1 className="font-display text-[42px] font-semibold tracking-tight leading-none foil-text">
-                  2026
-                </h1>
-                <p className="font-hand text-[22px] foil-text opacity-95 pt-0.5">
-                  Portfolio &amp; Diary Edition
-                </p>
-              </div>
-
-              {/* Central Bow & Compass Star Crest */}
-              <div className="relative z-10 pl-2 foil-text transition-transform duration-300 group-hover:scale-105">
-                <BowCrestEmblem className="w-36 h-32" />
-              </div>
-
-              {/* Bottom Holder & Open Prompt */}
-              <div className="relative z-10 pl-2 w-full flex flex-col items-center gap-3">
-                <div className="w-full border-t border-white/25 pt-3">
-                  <p className="font-display text-[17px] tracking-wide foil-text">
-                    {profile.displayName}
-                  </p>
-                  <p className="font-mono text-[9.5px] tracking-[0.18em] uppercase foil-text opacity-85 mt-1">
-                    {profile.passportNo}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-[2px] border border-white/40 font-mono text-[10.5px] tracking-[0.12em] uppercase text-white transition-colors group-hover:bg-white/30">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  Open Book
-                </span>
-              </div>
+              {/* Compact Open Book pill resting neatly along the bottom edge so the whole cover art stays unobstructed */}
+              <span className="relative z-20 self-end -mb-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#fffaf4]/95 backdrop-blur-[2px] border border-[#e39ac4]/65 font-mono text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#422d29] shadow-md transition-all duration-150 group-hover:bg-[#ffedf7] group-hover:border-[#e65bb2] group-hover:scale-105">
+                <BookOpen className="w-3.5 h-3.5 text-[#d94ba1]" />
+                Open Book
+              </span>
             </button>
           </div>
         </div>
