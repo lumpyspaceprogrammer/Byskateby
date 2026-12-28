@@ -78,7 +78,7 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 py-4 sm:py-6 bg-[#201310]/55 backdrop-blur-[2.5px]"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 py-4 sm:py-6 bg-[#1c1b24]/58 backdrop-blur-[2.5px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -90,13 +90,13 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
     >
       {/* Top floating close control */}
       <div className="w-full max-w-[446px] flex items-center justify-between mb-2.5 px-1">
-        <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#fff6ee]/90 uppercase drop-shadow-sm">
+        <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#DFDCDF] uppercase drop-shadow-sm">
           Blog / Field Notes
         </span>
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#19181c]/92 hover:bg-[#19181c] text-[#f5f3ef] border border-white/18 font-mono text-[11px] shadow-md cursor-pointer transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b7ea]"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#27272B]/94 hover:bg-[#27272B] text-[#FAF9FC] border border-white/18 font-mono text-[11px] shadow-md cursor-pointer transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB89CC]"
         >
           <X className="w-3.5 h-3.5" />
           <span>Put back on desk</span>
@@ -118,11 +118,11 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
           <div className="relative" style={{ perspective: '1400px' }}>
             {/* Underlying layered white paper sheets stack */}
             <div
-              className="pointer-events-none absolute inset-x-[2px] top-[2px] -bottom-[5px] rounded-[2px] bg-[#ebe6dc] border border-[#cfc8bc]"
+              className="pointer-events-none absolute inset-x-[2px] top-[2px] -bottom-[5px] rounded-[2px] bg-[#DFDCDF] border border-[#c5c0cd]"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute inset-x-[1px] top-[1px] -bottom-[2.5px] rounded-[2px] bg-[#f4f0e8] border border-[#dbd5ca]"
+              className="pointer-events-none absolute inset-x-[1px] top-[1px] -bottom-[2.5px] rounded-[2px] bg-[#efedf2] border border-[#d6d2dd]"
               aria-hidden="true"
             />
 
@@ -160,17 +160,17 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
                     <button
                       type="button"
                       onClick={() => setActiveStory(null)}
-                      className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#8f3557] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#6A30FE] hover:text-[#9F4CFD] hover:underline cursor-pointer"
                     >
                       <ArrowLeft className="w-3 h-3" />
                       Back to index
                     </button>
 
-                    <h3 className="font-display text-[21px] font-semibold leading-snug text-[#211d20]">
+                    <h3 className="font-display text-[21px] font-semibold leading-snug text-[#27272B]">
                       {activeStory.title}
                     </h3>
 
-                    <div className="space-y-3 font-mono text-[11.5px] leading-[1.68] text-[#3a3335]">
+                    <div className="space-y-3 font-mono text-[11.5px] leading-[1.68] text-[#3a3642]">
                       {activeStory.body.map((para, idx) => (
                         <p key={idx}>{para}</p>
                       ))}
@@ -182,7 +182,7 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
                           href={activeStory.externalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#1b1a1f] text-[#fffaf4] font-mono text-[11px] hover:opacity-90 transition-opacity"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#27272B] hover:bg-[#6A30FE] text-[#FAF9FC] font-mono text-[11px] transition-colors"
                         >
                           <span>Read on {activeStory.platform}</span>
                           <ExternalLink className="w-3 h-3" />
@@ -213,7 +213,7 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
                               href={entry.externalUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[#9a2e55] hover:underline"
+                              className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[#6A30FE] hover:text-[#9F4CFD] hover:underline"
                             >
                               Read full story →
                             </a>
@@ -221,7 +221,7 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
                             <button
                               type="button"
                               onClick={() => setActiveStory(entry)}
-                              className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[#9a2e55] hover:underline cursor-pointer"
+                              className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[#6A30FE] hover:text-[#9F4CFD] hover:underline cursor-pointer"
                             >
                               Read full story →
                             </button>
@@ -242,18 +242,18 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
                 <button
                   type="button"
                   onClick={handleBottomEdgeClick}
-                  className="group relative z-10 w-full h-9 px-5 flex items-center justify-between border-t border-[#5b7194]/18 bg-gradient-to-t from-[#ece5d7]/72 via-[#f7f3ea]/42 to-transparent hover:from-[#e6dccc]/90 transition-colors cursor-pointer"
+                  className="group relative z-10 w-full h-9 px-5 flex items-center justify-between border-t border-[#5b7194]/18 bg-gradient-to-t from-[#DFDCDF]/78 via-[#f2f0f5]/45 to-transparent hover:from-[#d4d0db]/90 transition-colors cursor-pointer"
                   aria-label={
                     page < TOTAL_PAGES - 1 ? 'Click bottom edge to flip to older entries' : 'Click bottom edge to flip back to newer entries'
                   }
                 >
-                  <span className="font-mono text-[9.5px] text-[#6d6166] group-hover:text-[#2a2326] transition-colors">
+                  <span className="font-mono text-[9.5px] text-[#595366] group-hover:text-[#27272B] transition-colors">
                     {page < TOTAL_PAGES - 1
                       ? 'Tap bottom edge to flip page up'
                       : 'Tap bottom edge to flip back to p. 01'}
                   </span>
                   <span
-                    className="font-mono text-[10px] text-[#8f3557] opacity-75 group-hover:opacity-100 transition-opacity"
+                    className="font-mono text-[10px] text-[#6A30FE] opacity-80 group-hover:opacity-100 transition-opacity"
                     aria-hidden="true"
                   >
                     {page < TOTAL_PAGES - 1 ? '↑' : '↓'}
@@ -263,7 +263,7 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
                     className="pointer-events-none absolute right-0 bottom-0 w-7 h-7 opacity-45 group-hover:opacity-75 transition-opacity"
                     style={{
                       background:
-                        'linear-gradient(135deg, transparent 48%, rgba(92,76,66,0.16) 50%, #e5ddd0 54%, #faf7f0 100%)',
+                        'linear-gradient(135deg, transparent 48%, rgba(39,39,43,0.16) 50%, #DFDCDF 54%, #FAF9FC 100%)',
                     }}
                     aria-hidden="true"
                   />
@@ -281,13 +281,13 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
             type="button"
             onClick={handleFlipNewer}
             disabled={page === 0 || flipState !== 'idle'}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#fffaf4]/94 text-[#2e2220] border border-white/40 font-mono text-[10.5px] font-bold shadow-md hover:bg-white disabled:opacity-38 disabled:cursor-not-allowed cursor-pointer transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF9FC]/94 text-[#27272B] border border-white/40 font-mono text-[10.5px] font-bold shadow-md hover:bg-white disabled:opacity-38 disabled:cursor-not-allowed cursor-pointer transition-all whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Next / Newer</span>
           </button>
 
-          <span className="font-mono text-[10.5px] text-[#fff6ee]/90 tabular-nums">
+          <span className="font-mono text-[10.5px] text-[#DFDCDF] tabular-nums">
             {page + 1} / {TOTAL_PAGES}
           </span>
 
@@ -295,7 +295,7 @@ export function BlogNotebookModal({ open, onClose }: BlogNotebookModalProps) {
             type="button"
             onClick={handleFlipOlder}
             disabled={page === TOTAL_PAGES - 1 || flipState !== 'idle'}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#fffaf4]/94 text-[#2e2220] border border-white/40 font-mono text-[10.5px] font-bold shadow-md hover:bg-white disabled:opacity-38 disabled:cursor-not-allowed cursor-pointer transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF9FC]/94 text-[#27272B] border border-white/40 font-mono text-[10.5px] font-bold shadow-md hover:bg-white disabled:opacity-38 disabled:cursor-not-allowed cursor-pointer transition-all whitespace-nowrap"
           >
             <span>Flip Back / Older</span>
             <ArrowRight className="w-3.5 h-3.5" />

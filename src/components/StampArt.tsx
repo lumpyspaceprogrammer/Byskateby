@@ -77,7 +77,7 @@ export function SkillStampBadge({
         transform: `rotate(${stamp.rotation}deg)`,
         color,
       }}
-      className={`group relative flex items-center justify-center p-1 cursor-pointer transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b83b65] rounded-lg hover:scale-105 ${
+      className={`group relative flex items-center justify-center p-1 cursor-pointer transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A30FE] rounded-lg hover:scale-105 ${
         isSelected ? 'scale-108 animate-stamp-pop' : ''
       }`}
       aria-pressed={isSelected}

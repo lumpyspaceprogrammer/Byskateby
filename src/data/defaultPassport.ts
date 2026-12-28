@@ -1,6 +1,6 @@
 import type { PassportProfile } from '../types/passport';
 
-export const DESK_BACKDROP_URL = '/src/assets/images/desk_backdrop_clean_1798170219364.jpg';
+export const DESK_BACKDROP_URL = '/src/assets/images/desk_backdrop_indigo_pink_1798470622358.jpg';
 
 export const DEFAULT_PASSPORT: PassportProfile = {
   surname: 'BYRNE',
@@ -222,7 +222,7 @@ export const DEFAULT_PASSPORT: PassportProfile = {
       author: 'Hannah Ortiz',
       role: 'Indie Sewist & Tester',
       company: 'PrintYourFit',
-      tint: '#fff1f5',
+      tint: '#fdeef7',
       rotation: -1.8,
     },
     {
@@ -232,7 +232,7 @@ export const DEFAULT_PASSPORT: PassportProfile = {
       author: 'Mei-Ling Zhou',
       role: 'Creative Technologist',
       company: 'Tempe Design Guild',
-      tint: '#fcf6dc',
+      tint: '#f2f0f5',
       rotation: 1.4,
     },
     {
@@ -242,7 +242,7 @@ export const DEFAULT_PASSPORT: PassportProfile = {
       author: 'Nora Halvorsen',
       role: 'Venture Partner',
       company: 'MERX Collective',
-      tint: '#eef4ea',
+      tint: '#efeaff',
       rotation: -0.9,
     },
   ],

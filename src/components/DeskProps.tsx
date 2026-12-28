@@ -33,7 +33,7 @@ export function DeskProps({
         onClick={() => onSelectWidget('printer')}
         aria-label="Uncrumple DISPATCH.EXE Studio Receipt"
         aria-pressed={activeWidget === 'printer'}
-        className={`group absolute z-20 flex flex-col items-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#213ca8] rounded-sm ${
+        className={`group absolute z-20 flex flex-col items-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A30FE] rounded-sm ${
           isCover
             ? 'hidden md:flex left-[calc(50%-342px)] top-[29%] -translate-y-1/2 rotate-[-12deg] hover:rotate-[-7deg] hover:-translate-y-[53%]'
             : 'hidden xl:flex left-6 2xl:left-[92px] top-6 2xl:top-[11%] rotate-[-6deg] hover:rotate-[-2deg] hover:-translate-y-1.5'
@@ -63,7 +63,7 @@ export function DeskProps({
             <span className="mt-0.5 thermal-stamp-ink text-[6.5px] opacity-75 leading-none">
               @skatebyrne
             </span>
-            <div className="w-full border-t border-dashed border-[#443d3a]/45 my-1" />
+            <div className="w-full border-t border-dashed border-[#27272B]/40 my-1" />
             <span className="thermal-stamp-ink text-[6px] tracking-[0.04em] leading-tight opacity-85">
               SPRINTS .. <strong className="blue-pen-ink">OPEN</strong>
             </span>
@@ -73,10 +73,10 @@ export function DeskProps({
               className="pointer-events-none absolute -bottom-2 -right-3 w-[68px] h-[48px] z-20"
               style={{
                 background:
-                  'linear-gradient(132deg, rgba(255,255,255,0.92) 0%, #eae6de 44%, rgba(132,124,114,0.38) 100%)',
-                boxShadow: '-3px -3px 8px rgba(58,44,36,0.22)',
+                  'linear-gradient(132deg, rgba(255,255,255,0.92) 0%, #eae8ee 44%, rgba(116,112,128,0.34) 100%)',
+                boxShadow: '-3px -3px 8px rgba(39,39,43,0.22)',
                 transform: 'rotate(-16deg)',
-                borderTop: '1px solid rgba(255,255,255,0.8)',
+                borderTop: '1px solid rgba(255,255,255,0.82)',
               }}
               aria-hidden="true"
             />
@@ -85,7 +85,7 @@ export function DeskProps({
               className="pointer-events-none absolute top-0 right-0 w-10 h-14 z-20 opacity-75"
               style={{
                 background:
-                  'linear-gradient(218deg, rgba(112,104,95,0.28) 0%, rgba(255,255,255,0.65) 48%, transparent 56%)',
+                  'linear-gradient(218deg, rgba(98,94,110,0.26) 0%, rgba(255,255,255,0.65) 48%, transparent 56%)',
               }}
               aria-hidden="true"
             />
@@ -97,7 +97,7 @@ export function DeskProps({
         </div>
 
         <span
-          className={`mt-1.5 px-2 py-0.5 rounded bg-[#3b2622]/92 text-[#fffaf4] font-mono text-[9.5px] whitespace-nowrap shadow transition-opacity duration-150 ${
+          className={`mt-1.5 px-2 py-0.5 rounded bg-[#27272B]/94 text-[#FAF9FC] font-mono text-[9.5px] whitespace-nowrap shadow transition-opacity duration-150 ${
             activeWidget === 'printer' ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'
           }`}
         >
@@ -111,7 +111,7 @@ export function DeskProps({
         onClick={() => onSelectWidget('key')}
         aria-label="Open GitHubby preview modal"
         aria-pressed={activeWidget === 'key'}
-        className={`group absolute z-20 flex flex-col items-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4e9e75] rounded-xl ${
+        className={`group absolute z-20 flex flex-col items-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A30FE] rounded-xl ${
           isCover
             ? 'hidden md:flex left-[calc(50%+214px)] top-[29%] -translate-y-1/2 rotate-[11deg] hover:rotate-[6deg] hover:-translate-y-[54%]'
             : 'hidden xl:flex right-4 top-[27%] rotate-[7deg] hover:rotate-[2deg] hover:-translate-y-1'
@@ -120,7 +120,7 @@ export function DeskProps({
         <GitHubbyFloppyCharm compact={!isCover} />
 
         <span
-          className={`mt-1.5 px-2 py-0.5 rounded bg-[#232024]/92 text-[#d4f7e2] border border-white/15 font-mono text-[9.5px] whitespace-nowrap shadow transition-opacity duration-150 ${
+          className={`mt-1.5 px-2 py-0.5 rounded bg-[#27272B]/94 text-[#FB89CC] border border-white/15 font-mono text-[9.5px] whitespace-nowrap shadow transition-opacity duration-150 ${
             activeWidget === 'key' ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'
           }`}
         >
@@ -201,19 +201,19 @@ export function DeskProps({
         </span>
       </button>
 
-      {/* 4. TOP-RIGHT — Clean beige wireless mouse printed with minimalist "MERX" lettering */}
+      {/* 4. TOP-RIGHT — Clean Alabaster Grey wireless mouse printed with minimalist "MERX" lettering */}
       <button
         type="button"
         onClick={() => onSelectWidget('pager')}
         aria-label="Open MERX / Luxxie Dispatch"
         aria-pressed={activeWidget === 'pager'}
-        className={`group absolute z-20 hidden xl:flex items-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b5a4d] rounded-full ${
+        className={`group absolute z-20 hidden xl:flex items-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A30FE] rounded-full ${
           isCover ? 'right-3.5 top-4' : 'right-4 top-3.5'
         } ${activeWidget === 'pager' ? 'scale-[1.03]' : ''}`}
       >
         {/* Small tooltip pill positioned cleanly to the left of the mouse */}
         <span
-          className={`pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-[#fffaf4]/96 text-[#322823] border border-[#b99c8e]/45 font-mono text-[9.5px] font-bold tracking-[0.06em] whitespace-nowrap shadow-md transition-all duration-150 ${
+          className={`pointer-events-none absolute right-full mr-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-[#FAF9FC]/96 text-[#27272B] border border-[#27272B]/20 font-mono text-[9.5px] font-bold tracking-[0.06em] whitespace-nowrap shadow-md transition-all duration-150 ${
             activeWidget === 'pager'
               ? 'opacity-100 translate-x-0'
               : 'opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0'
@@ -222,12 +222,12 @@ export function DeskProps({
           MERX / Luxxie
         </span>
 
-        {/* Ergonomic matte beige wireless mouse with subtle hover lift, tilt, and deeper shadow */}
+        {/* Ergonomic matte Alabaster Grey wireless mouse with subtle hover lift, tilt, and deeper shadow */}
         <div
           className={`transition-all duration-200 ease-out group-hover:-translate-y-1.5 group-hover:rotate-[-5deg] ${
             activeWidget === 'pager'
-              ? '-translate-y-1 rotate-[-4deg] [filter:drop-shadow(0_16px_22px_rgba(46,32,24,0.38))_drop-shadow(0_4px_8px_rgba(46,32,24,0.22))]'
-              : '[filter:drop-shadow(0_8px_12px_rgba(46,32,24,0.24))_drop-shadow(0_2px_4px_rgba(46,32,24,0.16))] group-hover:[filter:drop-shadow(0_18px_24px_rgba(46,32,24,0.40))_drop-shadow(0_6px_10px_rgba(46,32,24,0.24))]'
+              ? '-translate-y-1 rotate-[-4deg] [filter:drop-shadow(0_16px_22px_rgba(39,39,43,0.34))_drop-shadow(0_4px_8px_rgba(39,39,43,0.20))]'
+              : '[filter:drop-shadow(0_8px_12px_rgba(39,39,43,0.22))_drop-shadow(0_2px_4px_rgba(39,39,43,0.14))] group-hover:[filter:drop-shadow(0_18px_24px_rgba(39,39,43,0.36))_drop-shadow(0_6px_10px_rgba(39,39,43,0.22))]'
           }`}
         >
           <MerxWirelessMouse compact={!isCover} />
@@ -248,31 +248,31 @@ export function DeskProps({
       >
         <svg viewBox="0 0 88 94" className="w-[78px] h-[84px] drop-shadow-md" fill="none" aria-hidden="true">
           {/* Cupcake paper wrapper */}
-          <path d="M20 52L27 80H61L68 52H20Z" fill="#f2d6b6" stroke="#b58d67" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M32 52L35 80M44 52V80M56 52L53 80" stroke="#cfa882" strokeWidth="1.1" />
+          <path d="M20 52L27 80H61L68 52H20Z" fill="#eae7f0" stroke="#7d7694" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M32 52L35 80M44 52V80M56 52L53 80" stroke="#b5aec9" strokeWidth="1.1" />
           {/* Swirled pastel frosting dome */}
           <path
             d="M16 52C16 42 26 38 28 32C30 24 58 24 60 32C62 38 72 42 72 52C64 56 54 54 44 56C34 54 24 56 16 52Z"
-            fill="#f7c4da"
-            stroke="#c2688f"
-            strokeWidth="1.6"
+            fill="#FB89CC"
+            stroke="#9F4CFD"
+            strokeWidth="1.5"
             strokeLinejoin="round"
           />
           <path
             d="M28 33C32 22 40 16 48 18C56 20 58 28 60 33"
-            fill="#fce6f0"
-            stroke="#c2688f"
-            strokeWidth="1.5"
+            fill="#fde6f4"
+            stroke="#9F4CFD"
+            strokeWidth="1.4"
             strokeLinecap="round"
           />
           {/* Cherry eraser topper */}
-          <circle cx="44" cy="14" r="6" fill="#cf426c" stroke="#962348" strokeWidth="1.2" />
-          <circle cx="42" cy="12" r="1.6" fill="#ffd9e5" />
+          <circle cx="44" cy="14" r="6" fill="#6A30FE" stroke="#27272B" strokeWidth="1.2" />
+          <circle cx="42" cy="12" r="1.6" fill="#ebe4ff" />
           {/* Pastel sprinkles */}
-          <rect x="30" y="42" width="5" height="2" rx="1" transform="rotate(-18 30 42)" fill="#7aa68b" />
-          <rect x="48" y="38" width="5" height="2" rx="1" transform="rotate(24 48 38)" fill="#f6da77" />
-          <rect x="55" y="46" width="5" height="2" rx="1" transform="rotate(-12 55 46)" fill="#a589c9" />
-          <rect x="37" y="48" width="5" height="2" rx="1" transform="rotate(14 37 48)" fill="#fffaf4" />
+          <rect x="30" y="42" width="5" height="2" rx="1" transform="rotate(-18 30 42)" fill="#6A30FE" />
+          <rect x="48" y="38" width="5" height="2" rx="1" transform="rotate(24 48 38)" fill="#DFDCDF" />
+          <rect x="55" y="46" width="5" height="2" rx="1" transform="rotate(-12 55 46)" fill="#9F4CFD" />
+          <rect x="37" y="48" width="5" height="2" rx="1" transform="rotate(14 37 48)" fill="#FAF9FC" />
         </svg>
       </PropAnchor>
 
@@ -283,7 +283,7 @@ export function DeskProps({
           onClick={() => onSelectWidget('printer')}
           aria-label="Uncrumple DISPATCH.EXE Studio Receipt"
           aria-pressed={activeWidget === 'printer'}
-          className={`relative thermal-crumpled-shadow cursor-pointer transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#213ca8] ${
+          className={`relative thermal-crumpled-shadow cursor-pointer transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A30FE] ${
             isCover ? 'md:hidden' : ''
           } ${activeWidget === 'printer' ? 'scale-105 rotate-[-1deg]' : 'rotate-[-5deg]'}`}
         >
@@ -307,8 +307,8 @@ export function DeskProps({
                 isCover && (pill.id === 'ruler' || pill.id === 'key') ? 'md:hidden' : ''
               } ${
                 active
-                  ? 'bg-[#3b2622] text-[#fffaf4] border-[#3b2622]'
-                  : 'bg-[#fffaf4]/92 text-[#3b2622] border-[#b99c8e]/35 hover:bg-white'
+                  ? 'bg-[#27272B] text-[#FAF9FC] border-[#27272B]'
+                  : 'bg-[#FAF9FC]/92 text-[#27272B] border-[#27272B]/20 hover:bg-white'
               }`}
               aria-pressed={active}
             >
@@ -353,33 +353,33 @@ function MerxWirelessMouse({ compact = false }: { compact?: boolean }) {
       aria-hidden="true"
     >
       <defs>
-        {/* Warm cream-beige matte shell matching the sunlit desk photo */}
+        {/* Cool Alabaster Grey matte shell harmonized with Shadow Grey & Electric Indigo */}
         <linearGradient id={bodyGrad} x1="16" y1="12" x2="78" y2="136" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#f3eadb" />
-          <stop offset="38%" stopColor="#e8dcc8" />
-          <stop offset="78%" stopColor="#d9cbb3" />
-          <stop offset="100%" stopColor="#cbbba1" />
+          <stop offset="0%" stopColor="#f8f7fa" />
+          <stop offset="38%" stopColor="#ebe9ef" />
+          <stop offset="78%" stopColor="#dfdcdf" />
+          <stop offset="100%" stopColor="#cbc7d4" />
         </linearGradient>
 
         {/* Subtle contoured base rim shading */}
         <linearGradient id={rimGrad} x1="8" y1="20" x2="84" y2="130" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fffbf4" stopOpacity="0.9" />
-          <stop offset="50%" stopColor="#cfc0a8" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#9d8d76" stopOpacity="0.6" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#ccc7d6" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#8d879c" stopOpacity="0.6" />
         </linearGradient>
 
-        {/* Sculpted warm-taupe scroll wheel */}
+        {/* Sculpted cool-slate scroll wheel */}
         <linearGradient id={wheelGrad} x1="41" y1="24" x2="51" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#c9bba4" />
-          <stop offset="45%" stopColor="#dfd3be" />
-          <stop offset="100%" stopColor="#a79882" />
+          <stop offset="0%" stopColor="#c4bfd0" />
+          <stop offset="45%" stopColor="#dedae6" />
+          <stop offset="100%" stopColor="#9c96ad" />
         </linearGradient>
 
-        {/* Soft diffused sunlight highlight on left palm curve */}
+        {/* Soft diffused highlight on left palm curve */}
         <radialGradient id={glossGrad} cx="0.34" cy="0.28" r="0.62">
-          <stop offset="0%" stopColor="#fffdf9" stopOpacity="0.68" />
-          <stop offset="55%" stopColor="#fffdf9" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#fffdf9" stopOpacity="0" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+          <stop offset="55%" stopColor="#f3ecff" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -391,14 +391,14 @@ function MerxWirelessMouse({ compact = false }: { compact?: boolean }) {
         strokeWidth="1.6"
       />
 
-      {/* Soft sunlit dome sheen */}
+      {/* Soft dome sheen */}
       <path
         d="M46 8 C66 8 80 23 82 48 C84 76 84 104 79 122 C75 135 63 140 46 140 C29 140 17 135 13 122 C8 104 8 76 10 48 C12 23 26 8 46 8 Z"
         fill={`url(#${glossGrad})`}
       />
 
       {/* Fine top-edge seam between left & right click buttons */}
-      <line x1="46" y1="8.5" x2="46" y2="62" stroke="#8f806d" strokeWidth="1.2" strokeLinecap="round" opacity="0.62" />
+      <line x1="46" y1="8.5" x2="46" y2="62" stroke="#7c768c" strokeWidth="1.2" strokeLinecap="round" opacity="0.58" />
 
       {/* Subtle scroll-wheel recessed housing well */}
       <rect
@@ -407,9 +407,9 @@ function MerxWirelessMouse({ compact = false }: { compact?: boolean }) {
         width="15"
         height="31"
         rx="7.5"
-        fill="#b8aa95"
-        fillOpacity="0.52"
-        stroke="#8d7e6b"
+        fill="#b4aec2"
+        fillOpacity="0.5"
+        stroke="#7e788e"
         strokeWidth="0.9"
         strokeOpacity="0.45"
       />
@@ -422,11 +422,11 @@ function MerxWirelessMouse({ compact = false }: { compact?: boolean }) {
         height="24.5"
         rx="5"
         fill={`url(#${wheelGrad})`}
-        stroke="#7b6d5b"
+        stroke="#6d677d"
         strokeWidth="0.85"
       />
       {/* Delicate horizontal wheel grip ticks */}
-      <g stroke="#80715f" strokeWidth="0.65" strokeOpacity="0.45">
+      <g stroke="#6c667d" strokeWidth="0.65" strokeOpacity="0.45">
         <line x1="42.6" y1="31" x2="49.4" y2="31" />
         <line x1="42.6" y1="35" x2="49.4" y2="35" />
         <line x1="42.6" y1="39" x2="49.4" y2="39" />
@@ -438,8 +438,8 @@ function MerxWirelessMouse({ compact = false }: { compact?: boolean }) {
         x="46"
         y="108"
         textAnchor="middle"
-        fill="#2b2421"
-        fillOpacity="0.86"
+        fill="#27272B"
+        fillOpacity="0.9"
         fontFamily="Courier Prime, ui-monospace, monospace"
         fontSize="14.5"
         fontWeight="700"
@@ -451,7 +451,7 @@ function MerxWirelessMouse({ compact = false }: { compact?: boolean }) {
       {/* Faint lower palm edge shadow for 3D curvature */}
       <path
         d="M15 124 C22 135 33 139 46 139 C59 139 70 135 77 124"
-        stroke="rgba(104,88,70,0.28)"
+        stroke="rgba(39,39,43,0.24)"
         strokeWidth="1.4"
         strokeLinecap="round"
         fill="none"
@@ -565,7 +565,7 @@ function GitHubbyFloppyCharm({ compact = false }: { compact?: boolean }) {
         </g>
 
         {/* Acrylic top tab punch hole */}
-        <circle cx="67.5" cy="48.5" r="2.8" fill="rgba(220, 206, 198, 0.55)" stroke="rgba(168, 198, 224, 0.65)" strokeWidth="0.8" />
+        <circle cx="67.5" cy="48.5" r="2.8" fill="rgba(223, 220, 223, 0.72)" stroke="rgba(168, 198, 224, 0.65)" strokeWidth="0.8" />
 
         {/* ---- 3. STEPPED / GLITCHY FLOPPY DISK BODY ---- */}
         <path
@@ -719,14 +719,14 @@ function PropAnchor({
       onClick={onClick}
       aria-label={ariaLabel}
       aria-pressed={active}
-      className={`group absolute z-20 flex flex-col items-center cursor-pointer transition-transform duration-150 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2426e] rounded-xl p-1 ${positionClass} ${
+      className={`group absolute z-20 flex flex-col items-center cursor-pointer transition-transform duration-150 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A30FE] rounded-xl p-1 ${positionClass} ${
         active ? 'scale-105' : ''
       }`}
     >
       {children}
       {/* Clean subtle tooltip label on hover */}
       <span
-        className={`mt-0.5 px-2 py-0.5 rounded bg-[#3b2622]/92 text-[#fffaf4] font-mono text-[9.5px] whitespace-nowrap shadow transition-opacity duration-150 ${
+        className={`mt-0.5 px-2 py-0.5 rounded bg-[#27272B]/94 text-[#FAF9FC] font-mono text-[9.5px] whitespace-nowrap shadow transition-opacity duration-150 ${
           active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
         }`}
       >

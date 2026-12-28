@@ -247,15 +247,15 @@ export default function App() {
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover object-center"
         />
-        {/* Subtle warm veil so crisp ink text and paper stay unmistakably legible */}
+        {/* Subtle cool alabaster veil so crisp ink text and paper stay unmistakably legible */}
         <div
-          className="absolute inset-0 bg-[#fdf3e7]/18"
+          className="absolute inset-0 bg-[#DFDCDF]/12"
           aria-hidden="true"
         />
       </div>
 
       {/* Top Navigation Bar — strict 3-zone contract */}
-      <header className="relative z-30 h-14 px-5 sm:px-8 flex items-center justify-between gap-8 bg-[#fffaf4]/82 backdrop-blur-md border-b border-[#b99c8e]/25">
+      <header className="relative z-30 h-14 px-5 sm:px-8 flex items-center justify-between gap-8 bg-[#FAF9FC]/86 backdrop-blur-md border-b border-[#27272B]/14">
         <button
           type="button"
           onClick={() => goToSpread(0)}
@@ -319,7 +319,7 @@ export default function App() {
             setActiveWidget(null);
             goToSpread(8);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--ink-primary)] text-[#fffaf4] font-mono text-[11.5px] whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)]"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--ink-primary)] text-[#FAF9FC] font-mono text-[11.5px] whitespace-nowrap shrink-0 hover:bg-[#6A30FE] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB89CC]"
         >
           <Mail className="w-3.5 h-3.5" />
           Say Hello
@@ -369,12 +369,12 @@ export default function App() {
 
       {/* Bottom Compact Flip Controls Bar */}
       <footer className="relative z-30 pb-4 pt-1 px-4 flex flex-col items-center gap-2">
-        <div className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-[#fffaf4]/92 backdrop-blur-md border border-[#b99c8e]/30 shadow-md">
+        <div className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-[#FAF9FC]/92 backdrop-blur-md border border-[#27272B]/16 shadow-md">
           <button
             type="button"
             onClick={handlePrev}
             disabled={spread === 0}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-[#6A30FE]/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
             aria-label="Previous spread"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -392,7 +392,7 @@ export default function App() {
             type="button"
             onClick={handleNext}
             disabled={spread === TOTAL_SPREADS - 1}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-[#6A30FE]/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
             aria-label="Next spread"
           >
             <ChevronRight className="w-4 h-4" />
@@ -402,7 +402,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleToggleMusic}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-black/5 border-l border-[#b99c8e]/25 pl-1 cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-[#6A30FE]/10 border-l border-[#27272B]/14 pl-1 cursor-pointer"
             aria-label={musicOn ? 'Mute cozy audio' : 'Play cozy audio'}
             title={musicOn ? 'Mute cozy lo-fi' : 'Play cozy lo-fi'}
           >

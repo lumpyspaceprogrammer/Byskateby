@@ -77,14 +77,14 @@ export interface PassportProfile {
 }
 
 export const INK_HEX: Record<InkColor, string> = {
-  berry: '#b83b65',
-  sage: '#5b7853',
-  honey: '#a67628',
-  espresso: '#513731',
+  berry: '#d9489c',
+  sage: '#6A30FE',
+  honey: '#9F4CFD',
+  espresso: '#27272B',
 };
 
 export const THEME_META: Record<DiaryTheme, { name: string; swatch: string }> = {
-  coquette: { name: 'Coquette Pastel', swatch: '#e49cb5' },
-  y2k: { name: 'Y2K Scrapbook', swatch: '#f15ea2' },
-  stationery: { name: 'Cozy Stationery', swatch: '#5e313c' },
+  coquette: { name: 'Violet Pastel', swatch: '#9F4CFD' },
+  y2k: { name: 'Pink Carnation', swatch: '#FB89CC' },
+  stationery: { name: 'Shadow Grey', swatch: '#27272B' },
 };

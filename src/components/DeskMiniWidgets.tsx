@@ -35,9 +35,9 @@ const WIDGET_META: Record<
   ruler: {
     title: 'PrintYourFit Quick-Draft',
     subtitle: 'Parametric mini pattern',
-    accent: '#c2426e',
-    bg: '#fff4f7',
-    border: 'rgba(194, 66, 110, 0.28)',
+    accent: '#6A30FE',
+    bg: '#f8f5ff',
+    border: 'rgba(106, 48, 254, 0.28)',
     cta: 'Open Full Case Study in Passport →',
     targetSpread: 4,
     desktopAnchor: 'xl:left-[126px] xl:top-[50%] xl:-translate-y-1/2',
@@ -45,9 +45,9 @@ const WIDGET_META: Record<
   cupcake: {
     title: 'Linux Cake Mini-CLI',
     subtitle: 'Zero-anxiety shell notes',
-    accent: '#6f518c',
-    bg: '#faf5ff',
-    border: 'rgba(111, 81, 140, 0.26)',
+    accent: '#6A30FE',
+    bg: '#f6f2fe',
+    border: 'rgba(106, 48, 254, 0.26)',
     cta: 'Explore Linux Cake in Passport →',
     targetSpread: 5,
     desktopAnchor: 'xl:right-[126px] xl:top-[50%] xl:-translate-y-1/2',
@@ -55,9 +55,9 @@ const WIDGET_META: Record<
   key: {
     title: 'GitHubby Translator',
     subtitle: 'Calm git command helper',
-    accent: '#597450',
-    bg: '#f4f9f1',
-    border: 'rgba(89, 116, 80, 0.28)',
+    accent: '#9F4CFD',
+    bg: '#f8f3ff',
+    border: 'rgba(159, 76, 253, 0.28)',
     cta: 'View GitHubby & Repos in Passport →',
     targetSpread: 6,
     desktopAnchor: 'xl:left-1/2 xl:-translate-x-1/2 xl:bottom-[104px]',
@@ -65,9 +65,9 @@ const WIDGET_META: Record<
   pager: {
     title: 'Luxxie & MERX Dispatch',
     subtitle: 'Digital twin pager log',
-    accent: '#d13b7c',
-    bg: '#fff1f8',
-    border: 'rgba(209, 59, 124, 0.28)',
+    accent: '#9F4CFD',
+    bg: '#faf3ff',
+    border: 'rgba(159, 76, 253, 0.28)',
     cta: 'Read MERX Thesis in Passport →',
     targetSpread: 7,
     desktopAnchor: 'xl:right-[126px] xl:top-[84px]',
@@ -75,9 +75,9 @@ const WIDGET_META: Record<
   printer: {
     title: 'DISPATCH.EXE Studio Receipt',
     subtitle: 'Live availability slip',
-    accent: '#4e3730',
-    bg: '#fffaf2',
-    border: 'rgba(78, 55, 48, 0.24)',
+    accent: '#27272B',
+    bg: '#FAF9FC',
+    border: 'rgba(39, 39, 43, 0.22)',
     cta: 'Book a Sprint in Passport →',
     targetSpread: 8,
     desktopAnchor: 'xl:left-[126px] xl:top-[84px]',
@@ -146,7 +146,7 @@ export function ActiveWidgetModal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute -top-3 -right-3 z-40 w-8 h-8 rounded-full bg-[#241c1a] text-[#fffaf4] flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff91c7]"
+            className="absolute -top-3 -right-3 z-40 w-8 h-8 rounded-full bg-[#27272B] text-[#FAF9FC] flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB89CC]"
             aria-label="Close DISPATCH.EXE Studio Receipt"
           >
             <X className="w-4 h-4" />
@@ -332,12 +332,12 @@ export function ActiveWidgetModal({
           />
 
           {/* Bold comic/zine offset shadow + ink-outlined cardstock */}
-          <div className="relative bg-[#fcf8f0] border-[2.5px] border-[#26201f] rounded-[6px] shadow-[6px_6px_0_#26201f] overflow-hidden">
+          <div className="relative bg-[#FAF9FC] border-[2.5px] border-[#27272B] rounded-[6px] shadow-[6px_6px_0_#27272B] overflow-hidden">
             {/* Subtle halftone dot zine corner */}
             <div
-              className="pointer-events-none absolute top-0 right-0 w-24 h-20 opacity-20"
+              className="pointer-events-none absolute top-0 right-0 w-24 h-20 opacity-18"
               style={{
-                backgroundImage: 'radial-gradient(#26201f 1.1px, transparent 1.1px)',
+                backgroundImage: 'radial-gradient(#27272B 1.1px, transparent 1.1px)',
                 backgroundSize: '6px 6px',
               }}
               aria-hidden="true"
@@ -346,19 +346,19 @@ export function ActiveWidgetModal({
             {/* Draggable zine masthead */}
             <div
               onPointerDown={startDrag}
-              className="relative z-10 flex items-start justify-between gap-2 px-4 pt-4 pb-2.5 border-b-2 border-dashed border-[#26201f]/25 cursor-grab active:cursor-grabbing select-none"
+              className="relative z-10 flex items-start justify-between gap-2 px-4 pt-4 pb-2.5 border-b-2 border-dashed border-[#27272B]/25 cursor-grab active:cursor-grabbing select-none"
             >
               <div>
                 <div className="inline-flex items-center gap-1.5">
-                  <GripHorizontal className="w-3.5 h-3.5 text-[#5f7d55] shrink-0" />
-                  <span className="px-1.5 py-0.5 bg-[#8ac9a8] border border-[#26201f] font-mono text-[8.5px] font-bold tracking-[0.08em] text-[#1e2923] uppercase rotate-[-2deg]">
+                  <GripHorizontal className="w-3.5 h-3.5 text-[#6A30FE] shrink-0" />
+                  <span className="px-1.5 py-0.5 bg-[#DFDCDF] border border-[#27272B] font-mono text-[8.5px] font-bold tracking-[0.08em] text-[#27272B] uppercase rotate-[-2deg]">
                     Zine Cut · v1
                   </span>
                 </div>
-                <h3 className="mt-1.5 font-display text-[22px] font-bold tracking-tight leading-none text-[#231f22]">
+                <h3 className="mt-1.5 font-display text-[22px] font-bold tracking-tight leading-none text-[#27272B]">
                   GitHubby
                 </h3>
-                <p className="mt-1 font-mono text-[10.5px] leading-snug text-[#4d413e]">
+                <p className="mt-1 font-mono text-[10.5px] leading-snug text-[#4e4a57]">
                   Making GitHub human-friendly—calm, plain-English buttons instead of scary terminal jargon.
                 </p>
               </div>
@@ -366,7 +366,7 @@ export function ActiveWidgetModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-7 h-7 rounded-full border-2 border-[#26201f] bg-[#fffdf8] hover:bg-[#f7c4da] text-[#26201f] flex items-center justify-center shrink-0 cursor-pointer transition-colors shadow-[2px_2px_0_#26201f]"
+                className="w-7 h-7 rounded-full border-2 border-[#27272B] bg-white hover:bg-[#FB89CC] text-[#27272B] flex items-center justify-center shrink-0 cursor-pointer transition-colors shadow-[2px_2px_0_#27272B]"
                 aria-label="Close GitHubby preview"
               >
                 <X className="w-3.5 h-3.5" />
@@ -386,7 +386,7 @@ export function ActiveWidgetModal({
                   onJumpToSpread(meta.targetSpread);
                   onClose();
                 }}
-                className="w-full py-2.5 px-3 bg-[#26201f] hover:bg-[#3a6b52] text-[#fffaf4] border-2 border-[#26201f] rounded-[4px] font-mono text-[11.5px] font-bold tracking-[0.04em] shadow-[3px_3px_0_#8ac9a8] transition-colors cursor-pointer whitespace-nowrap"
+                className="w-full py-2.5 px-3 bg-[#27272B] hover:bg-[#6A30FE] text-[#FAF9FC] border-2 border-[#27272B] rounded-[4px] font-mono text-[11.5px] font-bold tracking-[0.04em] shadow-[3px_3px_0_#FB89CC] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Launch GitHubby →
               </button>
@@ -408,7 +408,7 @@ export function ActiveWidgetModal({
     >
       <div
         key={widgetId}
-        className="animate-widget-pop rounded-xl shadow-[0_18px_42px_-12px_rgba(45,24,20,0.34)] border overflow-hidden flex flex-col"
+        className="animate-widget-pop rounded-xl shadow-[0_18px_42px_-12px_rgba(39,39,43,0.34)] border overflow-hidden flex flex-col"
         style={{
           backgroundColor: meta.bg,
           borderColor: meta.border,
@@ -419,24 +419,24 @@ export function ActiveWidgetModal({
         <div
           onPointerDown={startDrag}
           className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b cursor-grab active:cursor-grabbing select-none"
-          style={{ borderColor: meta.border, backgroundColor: 'rgba(255,255,255,0.68)' }}
+          style={{ borderColor: meta.border, backgroundColor: 'rgba(255,255,255,0.72)' }}
         >
           <div className="flex items-center gap-1.5 min-w-0">
-            <GripHorizontal className="w-3.5 h-3.5 opacity-45 shrink-0" style={{ color: meta.accent }} />
+            <GripHorizontal className="w-3.5 h-3.5 opacity-55 shrink-0" style={{ color: meta.accent }} />
             <div className="min-w-0">
               <h3
                 className="font-display text-[14.5px] font-semibold leading-tight truncate"
-                style={{ color: '#3b2622' }}
+                style={{ color: '#27272B' }}
               >
                 {meta.title}
               </h3>
-              <p className="font-mono text-[9.5px] text-[#6e524c] truncate">{meta.subtitle}</p>
+              <p className="font-mono text-[9.5px] text-[#595366] truncate">{meta.subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/8 text-[#422d29] cursor-pointer shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2"
+            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/8 text-[#27272B] cursor-pointer shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A30FE]"
             aria-label={`Close ${meta.title}`}
           >
             <X className="w-4 h-4" />
@@ -444,14 +444,14 @@ export function ActiveWidgetModal({
         </div>
 
         {/* Widget interactive body */}
-        <div className="p-3.5 text-[#3b2622]">
+        <div className="p-3.5 text-[#27272B]">
           {widgetId === 'cupcake' && <LinuxCakeBody accent={meta.accent} />}
           {widgetId === 'pager' && <LuxxiePagerBody accent={meta.accent} />}
         </div>
 
         {/* Deep-link footer button */}
         <div
-          className="px-3.5 py-2.5 border-t bg-white/60"
+          className="px-3.5 py-2.5 border-t bg-white/65"
           style={{ borderColor: meta.border }}
         >
           <button
@@ -460,7 +460,7 @@ export function ActiveWidgetModal({
               onJumpToSpread(meta.targetSpread);
               onClose();
             }}
-            className="w-full py-2 px-3 rounded-lg font-mono text-[11px] font-bold text-[#fffaf4] transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap truncate"
+            className="w-full py-2 px-3 rounded-lg font-mono text-[11px] font-bold text-[#FAF9FC] transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap truncate"
             style={{ backgroundColor: meta.accent }}
           >
             {meta.cta}
@@ -717,8 +717,8 @@ function LinuxCakeBody({ accent }: { accent: string }) {
               className="px-2.5 py-1.5 rounded-md border font-mono text-[10.5px] transition-colors cursor-pointer whitespace-nowrap"
               style={{
                 backgroundColor: active ? accent : '#fff',
-                borderColor: active ? accent : 'rgba(111,81,140,0.28)',
-                color: active ? '#fffaf4' : '#4a3559',
+                borderColor: active ? accent : 'rgba(106,48,254,0.28)',
+                color: active ? '#FAF9FC' : '#27272B',
               }}
             >
               {item.cmd}
@@ -729,11 +729,11 @@ function LinuxCakeBody({ accent }: { accent: string }) {
 
       <div
         key={`${activeCmd}-${runKey}`}
-        className="rounded-lg bg-[#2e2238] text-[#fceef8] p-3 font-mono text-[10.5px] leading-[1.55] min-h-[118px] shadow-inner"
+        className="rounded-lg bg-[#27272B] text-[#FAF9FC] p-3 font-mono text-[10.5px] leading-[1.55] min-h-[118px] shadow-inner"
       >
-        <div className="text-[#f7b2d9] mb-1.5 flex items-center justify-between">
+        <div className="text-[#FB89CC] mb-1.5 flex items-center justify-between">
           <span>skate@cake:~$ {preset.cmd}</span>
-          <span className="text-[9px] text-[#cbb6de]">{preset.badge}</span>
+          <span className="text-[9px] text-[#DFDCDF]">{preset.badge}</span>
         </div>
         <div className="space-y-1">
           {preset.lines.map((line, i) => (
@@ -824,10 +824,10 @@ function GitHubbyZineBody() {
                 setActiveVerb(verb.id);
                 cozyAudio.playStampThump();
               }}
-              className={`px-2.5 py-1 border-[1.8px] border-[#26201f] rounded-[3px] font-mono text-[10.5px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 border-[1.8px] border-[#27272B] rounded-[3px] font-mono text-[10.5px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 active
-                  ? 'text-[#231f22] -translate-y-0.5 shadow-[2px_2px_0_#26201f]'
-                  : 'bg-[#fffdf8] text-[#544642] hover:bg-[#f2ebe0]'
+                  ? 'text-[#27272B] -translate-y-0.5 shadow-[2px_2px_0_#27272B]'
+                  : 'bg-white text-[#595366] hover:bg-[#DFDCDF]/45'
               }`}
               style={active ? { backgroundColor: verb.chipBg } : undefined}
             >
@@ -840,18 +840,18 @@ function GitHubbyZineBody() {
       {/* Cutout paper note matching the selected verb */}
       <div
         key={current.id}
-        className="animate-widget-pop rounded-[4px] border-[1.8px] border-dashed border-[#26201f]/55 p-3"
+        className="animate-widget-pop rounded-[4px] border-[1.8px] border-dashed border-[#27272B]/55 p-3"
         style={{ backgroundColor: current.chipBg }}
       >
-        <p className="font-display text-[15px] font-bold text-[#231f22] leading-snug">
+        <p className="font-display text-[15px] font-bold text-[#27272B] leading-snug">
           “{current.headline}”
         </p>
-        <p className="mt-1 font-mono text-[10.5px] leading-[1.48] text-[#3a312f]">
+        <p className="mt-1 font-mono text-[10.5px] leading-[1.48] text-[#3a3642]">
           {current.copy}
         </p>
-        <div className="mt-2 pt-1.5 border-t border-[#26201f]/18 flex items-center justify-between gap-2 font-mono text-[9px] text-[#4e423e]">
+        <div className="mt-2 pt-1.5 border-t border-[#27272B]/18 flex items-center justify-between gap-2 font-mono text-[9px] text-[#595366]">
           <span className="uppercase tracking-[0.06em] opacity-75">Replaces</span>
-          <code className="px-1.5 py-0.5 bg-white/75 rounded border border-[#26201f]/20 text-[#231f22] truncate">
+          <code className="px-1.5 py-0.5 bg-white/80 rounded border border-[#27272B]/20 text-[#27272B] truncate">
             {current.replaces}
           </code>
         </div>
@@ -897,8 +897,8 @@ function LuxxiePagerBody({ accent }: { accent: string }) {
         onClick={next}
         className="w-full text-left rounded-xl p-3 border-2 cursor-pointer transition-transform active:scale-[0.99] shadow-inner"
         style={{
-          backgroundColor: '#ffe3f1',
-          borderColor: 'rgba(209,59,124,0.35)',
+          backgroundColor: '#f5ebff',
+          borderColor: 'rgba(159,76,253,0.34)',
         }}
         title="Click to cycle Luxxie pager message"
       >
@@ -906,14 +906,14 @@ function LuxxiePagerBody({ accent }: { accent: string }) {
           <span>{msg.tag}</span>
           <span>{idx + 1}/3</span>
         </div>
-        <div className="rounded-md bg-[#2a1924] text-[#ffb8dc] p-2.5 font-mono text-[10.5px] leading-relaxed">
+        <div className="rounded-md bg-[#27272B] text-[#FB89CC] p-2.5 font-mono text-[10.5px] leading-relaxed">
           <div className="flex items-center justify-between mb-1">
-            <span className="font-bold text-[#ffdcf0]">LUXXIE.TWIN</span>
+            <span className="font-bold text-[#FAF9FC]">LUXXIE.TWIN</span>
             <span>{msg.mood}</span>
           </div>
           <p>{msg.text}</p>
         </div>
-        <p className="font-mono text-[9.5px] text-center text-[#7c405c] mt-2">
+        <p className="font-mono text-[9.5px] text-center text-[#595366] mt-2">
           Tap pager screen for next dispatch
         </p>
       </button>

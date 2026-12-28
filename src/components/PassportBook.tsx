@@ -235,20 +235,20 @@ export function PassportBook({
               />
 
               {/* Layered Left & Right Paper Stacks flanking the two facing pages */}
-              <div className="relative flex w-full h-full rounded-[9px] overflow-hidden shadow-[0_2px_8px_rgba(42,24,20,0.22)]">
+              <div className="relative flex w-full h-full rounded-[9px] overflow-hidden shadow-[0_2px_8px_rgba(39,39,43,0.22)]">
                 {/* Left Layered Paper Edge Stack */}
                 <div className="w-[11px] shrink-0 h-full paper-stack-left" aria-hidden="true" />
 
                 {/* Two Facing Pages Side-by-Side (always 2 columns) */}
                 <div className="relative grid grid-cols-2 flex-1 h-full bg-[var(--paper-bg)]">
                   {/* Left Page (even page number bottom-left) */}
-                  <div className="relative h-full overflow-hidden border-r border-[#6e524c]/25 page-shadow-left">
+                  <div className="relative h-full overflow-hidden border-r border-[#595366]/24 page-shadow-left">
                     {leftPage}
                     <button
                       type="button"
                       onClick={onPrev}
                       aria-label="Previous spread"
-                      className="absolute inset-y-0 left-0 w-9 z-30 cursor-w-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-r from-[#422d29]/10 to-transparent"
+                      className="absolute inset-y-0 left-0 w-9 z-30 cursor-w-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-r from-[#27272B]/10 to-transparent"
                     />
                   </div>
 
@@ -258,7 +258,7 @@ export function PassportBook({
                     aria-hidden="true"
                   />
                   <div
-                    className="pointer-events-none absolute top-10 bottom-10 left-1/2 -translate-x-1/2 w-px border-l border-dashed border-[#422d29]/22 z-20"
+                    className="pointer-events-none absolute top-10 bottom-10 left-1/2 -translate-x-1/2 w-px border-l border-dashed border-[#27272B]/22 z-20"
                     aria-hidden="true"
                   />
 
@@ -270,7 +270,7 @@ export function PassportBook({
                         type="button"
                         onClick={onNext}
                         aria-label="Next spread"
-                        className="absolute inset-y-0 right-0 w-9 z-30 cursor-e-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-l from-[#422d29]/10 to-transparent"
+                        className="absolute inset-y-0 right-0 w-9 z-30 cursor-e-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-l from-[#27272B]/10 to-transparent"
                       />
                     )}
                   </div>
@@ -358,7 +358,7 @@ export function PassportBook({
                   caption: profile.portraitCaption,
                 })
               }
-              className="group relative bg-white p-2.5 pb-10 shadow-md border border-[#d6c2b4]/50 transition-transform duration-200 hover:rotate-0 hover:scale-[1.02] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)]"
+              className="group relative bg-white p-2.5 pb-10 shadow-md border border-[#27272B]/14 transition-transform duration-200 hover:rotate-0 hover:scale-[1.02] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)]"
               style={{ transform: 'rotate(-2.4deg)' }}
             >
               <span
@@ -366,7 +366,7 @@ export function PassportBook({
                 style={{ transform: 'rotate(3deg)' }}
                 aria-hidden="true"
               />
-              <div className="w-[224px] h-[268px] overflow-hidden bg-[#f2e8dd] relative">
+              <div className="w-[224px] h-[268px] overflow-hidden bg-[#DFDCDF] relative">
                 <img
                   src={profile.portraitUrl}
                   alt={profile.displayName}
@@ -374,7 +374,7 @@ export function PassportBook({
                   className="w-full h-full object-cover object-top"
                 />
                 <span className="absolute right-2 bottom-2 w-7 h-7 rounded-full bg-white/85 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                  <Maximize2 className="w-3.5 h-3.5 text-[#422d29]" />
+                  <Maximize2 className="w-3.5 h-3.5 text-[#27272B]" />
                 </span>
               </div>
               <p className="font-hand text-[20px] text-[var(--ink-primary)] text-center mt-2 leading-none">
@@ -472,7 +472,7 @@ export function PassportBook({
             {profile.testimonials.map((item) => (
               <div
                 key={item.id}
-                className="relative px-4 py-3 rounded-[3px] shadow-sm border border-[#a88a7d]/20"
+                className="relative px-4 py-3 rounded-[3px] shadow-sm border border-[#27272B]/14"
                 style={{
                   backgroundColor: item.tint,
                   transform: `rotate(${item.rotation}deg)`,
@@ -735,7 +735,7 @@ export function PassportBook({
           <div className="bg-[var(--paper-bg)] rounded-lg border border-[var(--border-subtle)] shadow-sm overflow-hidden">
             {/* Ticket Top Strip */}
             <div
-              className="px-4 py-2.5 flex items-center justify-between text-[#fffaf4]"
+              className="px-4 py-2.5 flex items-center justify-between text-[#FAF9FC]"
               style={{ backgroundColor: 'var(--ink-accent)' }}
             >
               <span className="font-mono text-[10px] tracking-[0.18em] uppercase font-bold">
@@ -773,7 +773,7 @@ export function PassportBook({
                     onClick={handleCopyEmail}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--border-subtle)] bg-white/80 hover:bg-white text-[10px] text-[var(--ink-primary)] cursor-pointer shrink-0 transition-colors"
                   >
-                    {copiedEmail ? <Check className="w-3 h-3 text-[#5b7853]" /> : <Copy className="w-3 h-3" />}
+                    {copiedEmail ? <Check className="w-3 h-3 text-[#6A30FE]" /> : <Copy className="w-3 h-3" />}
                     {copiedEmail ? 'Copied' : 'Copy'}
                   </button>
                 </div>
@@ -811,7 +811,7 @@ export function PassportBook({
               <button
                 type="button"
                 onClick={() => downloadResumeSummary(profile)}
-                className="w-full mt-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[var(--ink-primary)] text-[#fffaf4] font-mono text-[11px] hover:opacity-92 transition-opacity cursor-pointer"
+                className="w-full mt-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[var(--ink-primary)] text-[#FAF9FC] font-mono text-[11px] hover:opacity-92 transition-opacity cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download Resume Summary
@@ -916,7 +916,7 @@ export function PassportBook({
                 caption: proj.caption,
               })
             }
-            className="group relative bg-white p-2.5 pb-9 shadow-md border border-[#d6c2b4]/50 transition-transform duration-200 hover:rotate-0 hover:scale-[1.02] w-full max-w-[332px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)]"
+            className="group relative bg-white p-2.5 pb-9 shadow-md border border-[#27272B]/14 transition-transform duration-200 hover:rotate-0 hover:scale-[1.02] w-full max-w-[332px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)]"
             style={{ transform: `rotate(${index % 2 === 0 ? 1.8 : -1.8}deg)` }}
           >
             <span
@@ -930,7 +930,7 @@ export function PassportBook({
               aria-hidden="true"
             />
 
-            <div className="aspect-[4/3] overflow-hidden rounded-[2px] bg-[#efe4d8] relative">
+            <div className="aspect-[4/3] overflow-hidden rounded-[2px] bg-[#DFDCDF] relative">
               <img
                 src={proj.imageUrl}
                 alt={proj.title}
@@ -938,7 +938,7 @@ export function PassportBook({
                 className="w-full h-full object-cover"
               />
               <span className="absolute right-2 bottom-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                <Maximize2 className="w-3.5 h-3.5 text-[#422d29]" />
+                <Maximize2 className="w-3.5 h-3.5 text-[#27272B]" />
               </span>
             </div>
 

@@ -20,7 +20,7 @@ export function LightboxModal({ image, onClose }: LightboxModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b1d1a]/75 backdrop-blur-xs p-4 sm:p-8"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1b24]/76 backdrop-blur-xs p-4 sm:p-8"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -33,13 +33,13 @@ export function LightboxModal({ image, onClose }: LightboxModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[var(--ink-primary)] text-[#fffaf4] flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7cad9]"
+          className="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-[var(--ink-primary)] text-[#FAF9FC] flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB89CC]"
           aria-label="Close photo preview"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="overflow-hidden rounded-sm bg-[#efe4d8] aspect-[4/3]">
+        <div className="overflow-hidden rounded-sm bg-[#DFDCDF] aspect-[4/3]">
           <img
             src={image.url}
             alt={image.title}
