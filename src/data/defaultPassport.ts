@@ -180,17 +180,17 @@ export const DEFAULT_PASSPORT: PassportProfile = {
       role: 'Product Designer & Front-End Dev',
       deliverables: 'Git Translator · Repo Companion · Docs',
       challenge:
-        'Scary red terminal warnings make solo makers terrified of losing work whenever they touch rebase, reset, or force-push.',
+        "I have been coding for 15+ years and STILL have a hard time with GitHub. Everytime I just want to save my code, I freeze right before the commit, terrified I messed up in some way and I know I'm not alone. GitHub just isn't intuitive, the wording is outdated, and the workflow is intimidating.",
       process:
-        'Designed a calm safety-net layer that rewrites destructive git flags into everyday diary language with undo previews before anything executes.',
+        'I created a wrapper for GitHub that says exactly what it means and is understandable without taking a class.',
       outcome:
-        'Turned tangled commit histories into calm cloud snapshots across personal portfolios, zine sites, and weekend sprint repos.',
+        'Calm cloud snapshots with plain-English actions.',
       metric: 'Zero accidental lost branches',
       marginNote: 'Tap the floppy keychain tag on the right edge!',
-      caption: 'Repo snapshots & friendly git notes',
-      imageUrl: '/src/assets/images/project_ribbon_zine_1797960772084.jpg',
-      linkUrl: 'https://github.com/skatebyrne',
-      linkLabel: 'View GitHubby & Repos',
+      caption: 'Zero git jargon, everyday English',
+      imageUrl: '/assets/aistudio/IMG_20261229_163935_33215fab.jpg',
+      linkUrl: 'https://GitHubby.ai.studio',
+      linkLabel: 'Open GitHubby',
     },
     {
       id: 'merx-thesis',

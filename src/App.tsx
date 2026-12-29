@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Mail, Volume2, VolumeX } from 'lucide-react';
 import { DEFAULT_PASSPORT, DESK_BACKDROP_URL } from './data/defaultPassport';
-import type { DiaryTheme, InkColor, PassportProfile, VisitorStamp } from './types/passport';
+import type { DiaryTheme, InkColor, VisitorStamp } from './types/passport';
 import { cozyAudio } from './utils/audio';
 import { DeskProps } from './components/DeskProps';
 import { ActiveWidgetModal, type PropWidgetId } from './components/DeskMiniWidgets';
@@ -26,96 +26,6 @@ const SPREAD_LABELS = [
   'Contact / Hire Skate',
 ];
 
-const OLD_DEFAULT_PORTRAIT = '/src/assets/images/id_polaroid_portrait_1797960771299.jpg';
-
-function loadSavedProfile(): PassportProfile {
-  try {
-    const raw = localStorage.getItem(STORAGE_PROFILE_KEY);
-    if (!raw) return DEFAULT_PASSPORT;
-    const parsed: PassportProfile = { ...DEFAULT_PASSPORT, ...JSON.parse(raw) };
-    if (parsed.portraitUrl === OLD_DEFAULT_PORTRAIT) {
-      parsed.portraitUrl = DEFAULT_PASSPORT.portraitUrl;
-    }
-    if (parsed.surname === 'BENNETT') parsed.surname = DEFAULT_PASSPORT.surname;
-    if (parsed.givenNames === 'CLARA MAE') parsed.givenNames = DEFAULT_PASSPORT.givenNames;
-    if (parsed.displayName === 'Clara Bennett') parsed.displayName = DEFAULT_PASSPORT.displayName;
-    if (parsed.signature === 'Clara Mae') parsed.signature = DEFAULT_PASSPORT.signature;
-    if (parsed.email === 'hello@clarabennett.studio' || parsed.email === 'hello@skatebyrne.studio') {
-      parsed.email = DEFAULT_PASSPORT.email;
-    }
-    if (parsed.location === 'Portland, OR') parsed.location = DEFAULT_PASSPORT.location;
-    if (parsed.role === 'Product Designer & Illustrator') parsed.role = DEFAULT_PASSPORT.role;
-    if (parsed.studioName === 'Daydream Desk Studio') parsed.studioName = DEFAULT_PASSPORT.studioName;
-    if (parsed.passportNo === 'CB-2026-0419') parsed.passportNo = DEFAULT_PASSPORT.passportNo;
-    if (parsed.linkedin === 'linkedin.com/in/clarabennett') parsed.linkedin = DEFAULT_PASSPORT.linkedin;
-    if (parsed.github === 'github.com/clarabennett') parsed.github = DEFAULT_PASSPORT.github;
-    if (parsed.dribbble === 'dribbble.com/clarabennett') parsed.dribbble = DEFAULT_PASSPORT.dribbble;
-    // Upgrade legacy sample project entries to Skate's 4 prop-linked destinations
-    const legacyIds = new Set(['petal-stem', 'matcha-mochi', 'ribbon-press', 'sunday-journal']);
-    if (Array.isArray(parsed.projects) && parsed.projects.some((p) => legacyIds.has(p.id))) {
-      parsed.projects = DEFAULT_PASSPORT.projects;
-      parsed.testimonials = DEFAULT_PASSPORT.testimonials;
-    } else {
-      if (Array.isArray(parsed.projects)) {
-        parsed.projects = parsed.projects.map((p) => {
-          if (p.id === 'printyourfit') {
-            const nextUrl =
-              p.imageUrl === '/src/assets/images/project_petal_app_1797960771654.jpg'
-                ? DEFAULT_PASSPORT.projects[0].imageUrl
-                : p.imageUrl;
-            const nextLink =
-              p.linkUrl === 'https://github.com/skatebyrne' ? 'https://printyourfit.com' : p.linkUrl;
-            if (nextUrl !== p.imageUrl || nextLink !== p.linkUrl) {
-              return { ...p, imageUrl: nextUrl, linkUrl: nextLink };
-            }
-          }
-          if (p.id === 'linux-cake') {
-            const nextUrl =
-              p.imageUrl === '/src/assets/images/project_matcha_brand_1797960772704.jpg'
-                ? DEFAULT_PASSPORT.projects[1].imageUrl
-                : p.imageUrl;
-            const nextLink =
-              p.linkUrl === 'https://github.com/skatebyrne'
-                ? 'https://lumpyspaceprogrammer.github.io/linux-cake'
-                : p.linkUrl;
-            if (nextUrl !== p.imageUrl || nextLink !== p.linkUrl) {
-              return { ...p, imageUrl: nextUrl, linkUrl: nextLink };
-            }
-          }
-          if (p.id === 'githubby' && p.marginNote.includes('brass key')) {
-            return { ...p, marginNote: DEFAULT_PASSPORT.projects[2].marginNote };
-          }
-          return p;
-        });
-      }
-      if (Array.isArray(parsed.testimonials)) {
-        parsed.testimonials = parsed.testimonials.map((t) => ({
-          ...t,
-          quote: t.quote.replace(/\bClara\b/g, 'Skate'),
-        }));
-      }
-    }
-    if (Array.isArray(parsed.skills)) {
-      if (parsed.skills[4]?.id === 'illustration' && parsed.skills[9]?.id === 'copy') {
-        parsed.skills = DEFAULT_PASSPORT.skills;
-      } else {
-        parsed.skills = parsed.skills.map((skill) => {
-          if (skill.id === 'photo' || skill.label === '35MM FILM') {
-            return DEFAULT_PASSPORT.skills[8];
-          }
-          if (skill.id === 'illustration' || skill.label === 'INK ART') {
-            return DEFAULT_PASSPORT.skills[9];
-          }
-          return skill;
-        });
-      }
-    }
-    return parsed;
-  } catch {
-    return DEFAULT_PASSPORT;
-  }
-}
-
 function loadSavedTheme(): DiaryTheme {
   try {
     const raw = localStorage.getItem(STORAGE_THEME_KEY);
@@ -138,7 +48,7 @@ function loadSavedStamps(): VisitorStamp[] {
 }
 
 export default function App() {
-  const [profile] = useState<PassportProfile>(loadSavedProfile);
+  const profile = DEFAULT_PASSPORT;
   const [theme] = useState<DiaryTheme>(loadSavedTheme);
   const [visitorStamps, setVisitorStamps] = useState<VisitorStamp[]>(loadSavedStamps);
   const [selectedInk] = useState<InkColor>('berry');
@@ -176,14 +86,14 @@ export default function App() {
     }
   }, [theme]);
 
-  // Persist profile edits
+  // Remove legacy cached profile copy so published content is always fresh
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(profile));
+      localStorage.removeItem(STORAGE_PROFILE_KEY);
     } catch {
-      // ignore quota errors (e.g. huge uploaded photos)
+      // ignore storage errors
     }
-  }, [profile]);
+  }, []);
 
   // Persist visitor stamps
   useEffect(() => {

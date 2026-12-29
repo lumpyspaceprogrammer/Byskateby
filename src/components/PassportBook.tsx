@@ -1103,16 +1103,16 @@ export function PassportBook({
             {proj.role} <span aria-hidden="true">·</span> {proj.deliverables}
           </p>
 
-          <div className="space-y-3 font-mono text-[11.8px] leading-[1.54] text-[var(--ink-primary)]">
+          <div className="space-y-3 font-mono text-[11.6px] leading-[1.52] text-[var(--ink-primary)]">
             <div>
               <span className="font-bold text-[10px] tracking-[0.12em] uppercase text-[var(--ink-secondary)] block mb-0.5">
-                The Challenge
+                {proj.id === 'githubby' ? 'Problem' : 'The Challenge'}
               </span>
               <p>{proj.challenge}</p>
             </div>
             <div>
               <span className="font-bold text-[10px] tracking-[0.12em] uppercase text-[var(--ink-secondary)] block mb-0.5">
-                Process
+                {proj.id === 'githubby' ? 'Resolution' : 'Process'}
               </span>
               <p>{proj.process}</p>
             </div>
@@ -1183,6 +1183,8 @@ export function PassportBook({
                     ? 'object-contain bg-white'
                     : proj.id === 'linux-cake'
                     ? 'object-contain bg-[#fff6fb]'
+                    : proj.id === 'githubby'
+                    ? 'object-contain bg-[#faf7ff]'
                     : 'object-cover'
                 }`}
               />

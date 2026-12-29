@@ -58,7 +58,7 @@ const WIDGET_META: Record<
     accent: '#9F4CFD',
     bg: '#f8f3ff',
     border: 'rgba(159, 76, 253, 0.28)',
-    cta: 'View GitHubby & Repos in Passport →',
+    cta: 'Open GitHubby in Passport →',
     targetSpread: 6,
     desktopAnchor: 'xl:left-1/2 xl:-translate-x-1/2 xl:bottom-[104px]',
   },
