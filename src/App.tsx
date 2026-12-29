@@ -22,6 +22,7 @@ const SPREAD_LABELS = [
   'Linux Cake',
   'GitHubby',
   'MERX Thesis',
+  'Zine Spread',
   'Contact / Hire Skate',
 ];
 
@@ -57,11 +58,29 @@ function loadSavedProfile(): PassportProfile {
     } else {
       if (Array.isArray(parsed.projects)) {
         parsed.projects = parsed.projects.map((p) => {
-          if (p.id === 'printyourfit' && p.linkUrl === 'https://github.com/skatebyrne') {
-            return { ...p, linkUrl: 'https://printyourfit.com' };
+          if (p.id === 'printyourfit') {
+            const nextUrl =
+              p.imageUrl === '/src/assets/images/project_petal_app_1797960771654.jpg'
+                ? DEFAULT_PASSPORT.projects[0].imageUrl
+                : p.imageUrl;
+            const nextLink =
+              p.linkUrl === 'https://github.com/skatebyrne' ? 'https://printyourfit.com' : p.linkUrl;
+            if (nextUrl !== p.imageUrl || nextLink !== p.linkUrl) {
+              return { ...p, imageUrl: nextUrl, linkUrl: nextLink };
+            }
           }
-          if (p.id === 'linux-cake' && p.linkUrl === 'https://github.com/skatebyrne') {
-            return { ...p, linkUrl: 'https://lumpyspaceprogrammer.github.io/linux-cake' };
+          if (p.id === 'linux-cake') {
+            const nextUrl =
+              p.imageUrl === '/src/assets/images/project_matcha_brand_1797960772704.jpg'
+                ? DEFAULT_PASSPORT.projects[1].imageUrl
+                : p.imageUrl;
+            const nextLink =
+              p.linkUrl === 'https://github.com/skatebyrne'
+                ? 'https://lumpyspaceprogrammer.github.io/linux-cake'
+                : p.linkUrl;
+            if (nextUrl !== p.imageUrl || nextLink !== p.linkUrl) {
+              return { ...p, imageUrl: nextUrl, linkUrl: nextLink };
+            }
           }
           if (p.id === 'githubby' && p.marginNote.includes('brass key')) {
             return { ...p, marginNote: DEFAULT_PASSPORT.projects[2].marginNote };
@@ -125,7 +144,18 @@ export default function App() {
   const [selectedInk] = useState<InkColor>('berry');
 
   const [spread, setSpread] = useState<number>(0);
+  const [mobileSide, setMobileSide] = useState<'left' | 'right'>('left');
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
+  const [isMobile, setIsMobile] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   const [musicOn, setMusicOn] = useState(false);
   const [activeWidget, setActiveWidget] = useState<PropWidgetId | null>(null);
@@ -170,31 +200,69 @@ export default function App() {
   }, []);
 
   const goToSpread = useCallback(
-    (target: number) => {
+    (target: number, side: 'left' | 'right' = 'left') => {
       const clamped = Math.max(0, Math.min(TOTAL_SPREADS - 1, target));
-      if (clamped === spread) return;
-      setDirection(clamped > spread ? 'next' : 'prev');
+      if (clamped === spread && (!isMobile || mobileSide === side)) return;
+      setDirection(clamped > spread || (clamped === spread && side === 'right') ? 'next' : 'prev');
       setSpread(clamped);
+      setMobileSide(side);
       cozyAudio.playPageFlip();
     },
-    [spread]
+    [spread, isMobile, mobileSide]
   );
 
   const handleNext = useCallback(() => {
+    if (isMobile) {
+      if (spread === 0) {
+        setDirection('next');
+        setSpread(1);
+        setMobileSide('left');
+        cozyAudio.playPageFlip();
+      } else if (mobileSide === 'left') {
+        setDirection('next');
+        setMobileSide('right');
+        cozyAudio.playPageFlip();
+      } else if (spread < TOTAL_SPREADS - 1) {
+        setDirection('next');
+        setSpread((s) => s + 1);
+        setMobileSide('left');
+        cozyAudio.playPageFlip();
+      }
+      return;
+    }
     if (spread < TOTAL_SPREADS - 1) {
       setDirection('next');
       setSpread((s) => s + 1);
       cozyAudio.playPageFlip();
     }
-  }, [spread]);
+  }, [spread, isMobile, mobileSide]);
 
   const handlePrev = useCallback(() => {
+    if (isMobile) {
+      if (spread === 0) return;
+      if (mobileSide === 'right') {
+        setDirection('prev');
+        setMobileSide('left');
+        cozyAudio.playPageFlip();
+      } else if (spread === 1) {
+        setDirection('prev');
+        setSpread(0);
+        setMobileSide('left');
+        cozyAudio.playPageFlip();
+      } else {
+        setDirection('prev');
+        setSpread((s) => s - 1);
+        setMobileSide('right');
+        cozyAudio.playPageFlip();
+      }
+      return;
+    }
     if (spread > 0) {
       setDirection('prev');
       setSpread((s) => s - 1);
       cozyAudio.playPageFlip();
     }
-  }, [spread]);
+  }, [spread, isMobile, mobileSide]);
 
   // Keyboard arrow navigation
   useEffect(() => {
@@ -237,6 +305,13 @@ export default function App() {
       ? profile.projects[spread - 4]?.title || SPREAD_LABELS[spread]
       : SPREAD_LABELS[spread];
 
+  const mobilePageNumber =
+    spread === 0 ? 0 : spread * 2 + (mobileSide === 'right' ? 1 : 0);
+  const mobileTotalPages = (TOTAL_SPREADS - 1) * 2 + 1;
+  const isAtEnd = isMobile
+    ? spread === TOTAL_SPREADS - 1 && mobileSide === 'right'
+    : spread === TOTAL_SPREADS - 1;
+
   return (
     <div className="relative min-h-screen w-full flex flex-col overflow-x-hidden select-none sm:select-auto">
       {/* Sunlit Messy-Cute Desk Backdrop Photo */}
@@ -255,7 +330,7 @@ export default function App() {
       </div>
 
       {/* Top Navigation Bar — strict 3-zone contract */}
-      <header className="relative z-30 h-14 px-5 sm:px-8 flex items-center justify-between gap-8 bg-[#FAF9FC]/86 backdrop-blur-md border-b border-[#27272B]/14">
+      <header className="relative z-30 h-13 sm:h-14 px-3.5 sm:px-8 flex items-center justify-between gap-4 sm:gap-8 bg-[#FAF9FC]/86 backdrop-blur-md border-b border-[#27272B]/14">
         <button
           type="button"
           onClick={() => goToSpread(0)}
@@ -308,6 +383,15 @@ export default function App() {
               spread === 8 ? 'text-[var(--ink-accent)] font-bold underline underline-offset-4' : ''
             }`}
           >
+            Zine
+          </button>
+          <button
+            type="button"
+            onClick={() => goToSpread(9, 'right')}
+            className={`whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:text-[var(--ink-primary)] ${
+              spread === 9 ? 'text-[var(--ink-accent)] font-bold underline underline-offset-4' : ''
+            }`}
+          >
             Contact
           </button>
         </nav>
@@ -317,7 +401,7 @@ export default function App() {
           onClick={() => {
             setBlogOpen(false);
             setActiveWidget(null);
-            goToSpread(8);
+            goToSpread(9, 'right');
           }}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--ink-primary)] text-[#FAF9FC] font-mono text-[11.5px] whitespace-nowrap shrink-0 hover:bg-[#6A30FE] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FB89CC]"
         >
@@ -327,13 +411,15 @@ export default function App() {
       </header>
 
       {/* Main Desk Stage */}
-      <main className="relative flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-4 sm:py-6">
+      <main className="relative flex-1 flex flex-col items-center justify-center px-1.5 sm:px-6 lg:px-8 py-2 sm:py-5">
         {/* Centerpiece Interactive 2026 Passport Book */}
         <div className="relative z-10 w-full flex flex-col items-center justify-center">
           <PassportBook
             profile={profile}
             spread={spread}
             direction={direction}
+            isMobile={isMobile}
+            mobileSide={mobileSide}
             onGoToSpread={goToSpread}
             onNext={handleNext}
             onPrev={handlePrev}
@@ -384,16 +470,20 @@ export default function App() {
             <span className="font-bold">{currentLabel}</span>
             <span aria-hidden="true" className="text-[var(--ink-secondary)]">•</span>
             <span className="text-[var(--ink-secondary)] tabular-nums">
-              {spread + 1}/{TOTAL_SPREADS}
+              {isMobile
+                ? spread === 0
+                  ? 'Cover'
+                  : `p.${String(mobilePageNumber).padStart(2, '0')}/${mobileTotalPages}`
+                : `${spread + 1}/${TOTAL_SPREADS}`}
             </span>
           </div>
 
           <button
             type="button"
             onClick={handleNext}
-            disabled={spread === TOTAL_SPREADS - 1}
+            disabled={isAtEnd}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-[#6A30FE]/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
-            aria-label="Next spread"
+            aria-label={isMobile ? 'Next page' : 'Next spread'}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -416,7 +506,7 @@ export default function App() {
         <ActiveWidgetModal
           widgetId={activeWidget}
           onClose={() => setActiveWidget(null)}
-          onJumpToSpread={goToSpread}
+          onJumpToSpread={(target) => goToSpread(target, target === 9 ? 'right' : 'left')}
         />
       )}
 

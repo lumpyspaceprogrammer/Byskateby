@@ -79,7 +79,7 @@ const WIDGET_META: Record<
     bg: '#FAF9FC',
     border: 'rgba(39, 39, 43, 0.22)',
     cta: 'Book a Sprint in Passport →',
-    targetSpread: 8,
+    targetSpread: 9,
     desktopAnchor: 'xl:left-[126px] xl:top-[84px]',
   },
 };

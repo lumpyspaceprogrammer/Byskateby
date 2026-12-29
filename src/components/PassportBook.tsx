@@ -24,8 +24,9 @@ import {
   TinyHeartDoodle,
   VisitorInkMark,
 } from './StampArt';
+import { ZineCrosswordPage, ZineMazePage } from './ZineSpread';
 
-export const TOTAL_SPREADS = 9; // 0 cover, 1 (p.02–03) intro, 2 (p.04–05) bio, 3 (p.06–07) visas, 4–7 (p.08–15) projects, 8 (p.16–17) notes & contact
+export const TOTAL_SPREADS = 10; // 0 cover, 1 (p.02–03) intro, 2 (p.04–05) bio, 3 (p.06–07) skills, 4–7 (p.08–15) projects, 8 (p.16–17) zine spread, 9 (p.18–19) notes & contact
 
 const SPREAD_WIDTH = 948;
 const SPREAD_HEIGHT = 556;
@@ -36,6 +37,8 @@ interface PassportBookProps {
   profile: PassportProfile;
   spread: number;
   direction: 'next' | 'prev';
+  isMobile?: boolean;
+  mobileSide?: 'left' | 'right';
   onGoToSpread: (target: number) => void;
   onNext: () => void;
   onPrev: () => void;
@@ -46,10 +49,15 @@ interface PassportBookProps {
   onOpenLightbox: (img: { url: string; title: string; caption?: string }) => void;
 }
 
+const MOBILE_FRAME_W = 479; // 449 page + 10 stack + 20 cover padding
+const MOBILE_FRAME_H = 552; // 532 page + 20 cover padding
+
 export function PassportBook({
   profile,
   spread,
   direction,
+  isMobile = false,
+  mobileSide = 'left',
   onGoToSpread,
   onNext,
   onPrev,
@@ -63,6 +71,17 @@ export function PassportBook({
     profile.skills[0]?.id ?? 'figma'
   );
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const [flipState, setFlipState] = useState<{
+    from: number;
+    to: number;
+    dir: 'next' | 'prev';
+    key: number;
+  } | null>(null);
+  const [justOpened, setJustOpened] = useState(false);
+  const prevSpreadRef = useRef<number>(spread);
+  const flipTimerRef = useRef<number | null>(null);
+  const flipKeyRef = useRef<number>(0);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState<number>(SPREAD_WIDTH);
@@ -85,6 +104,55 @@ export function PassportBook({
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
+  useEffect(() => {
+    const prev = prevSpreadRef.current;
+    prevSpreadRef.current = spread;
+    if (prev === spread) return;
+
+    if (flipTimerRef.current !== null) {
+      window.clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = null;
+    }
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduced || prev === 0 || spread === 0) {
+      setFlipState(null);
+      if (prev === 0 && spread > 0 && !reduced) {
+        setJustOpened(true);
+        flipTimerRef.current = window.setTimeout(() => {
+          setJustOpened(false);
+          flipTimerRef.current = null;
+        }, 380);
+      }
+      return;
+    }
+
+    setJustOpened(false);
+    flipKeyRef.current += 1;
+    setFlipState({
+      from: prev,
+      to: spread,
+      dir: spread > prev ? 'next' : 'prev',
+      key: flipKeyRef.current,
+    });
+
+    flipTimerRef.current = window.setTimeout(() => {
+      setFlipState(null);
+      flipTimerRef.current = null;
+    }, 590);
+  }, [spread]);
+
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current !== null) {
+        window.clearTimeout(flipTimerRef.current);
+      }
+    };
+  }, []);
+
   const mrz = useMemo(() => buildMrzLines(profile), [profile]);
   const selectedSkill =
     profile.skills.find((s) => s.id === selectedSkillId) || profile.skills[0];
@@ -99,9 +167,20 @@ export function PassportBook({
     }
   };
 
-  // Proportional scale so the side-by-side two-page spread always fits cleanly inside any viewport width
-  const spreadScale = Math.min(1, Math.max(0.32, availableWidth / SPREAD_WIDTH));
-  const coverScale = Math.min(1, Math.max(0.65, availableWidth / (COVER_WIDTH + 16)));
+  // Proportional scale so the book fills the viewport generously on both desktop & mobile
+  const vhCap =
+    typeof window !== 'undefined' && isMobile
+      ? Math.max(0.56, (window.innerHeight - 208) / MOBILE_FRAME_H)
+      : 1;
+  const spreadScale = Math.min(1, Math.max(0.36, availableWidth / SPREAD_WIDTH));
+  const mobileScale = Math.min(1, Math.max(0.56, (availableWidth - 4) / MOBILE_FRAME_W), vhCap);
+  const coverScale = Math.min(
+    isMobile ? 1.05 : 1,
+    Math.max(0.68, (availableWidth - 4) / (COVER_WIDTH + 10)),
+    typeof window !== 'undefined' && isMobile
+      ? Math.max(0.62, (window.innerHeight - 216) / (COVER_HEIGHT + 46))
+      : 1
+  );
 
   // --- Closed Front Cover (Spread 0) ---
   if (spread === 0) {
@@ -109,6 +188,7 @@ export function PassportBook({
       <div
         ref={stageRef}
         className="w-full max-w-[948px] mx-auto flex justify-center items-center"
+        style={{ WebkitTextSizeAdjust: '100%', textSizeAdjust: '100%' }}
       >
         <div
           className="relative flex items-center justify-center"
@@ -118,7 +198,7 @@ export function PassportBook({
           }}
         >
           <div
-            className="relative flex flex-col items-center justify-center animate-turn-prev origin-center"
+            className="relative flex flex-col items-center justify-center animate-book-open origin-center"
             style={{
               width: COVER_WIDTH,
               height: COVER_HEIGHT,
@@ -177,15 +257,102 @@ export function PassportBook({
     );
   }
 
-  // --- Build Left & Right Facing Pages for the Active Open Spread ---
-  const leftPage = renderLeftPage();
-  const rightPage = renderRightPage();
-  const turnAnimClass = direction === 'next' ? 'animate-turn-next' : 'animate-turn-prev';
+  // --- Mobile Single-Page Book Mode (< 768px): fills ~92% phone width & >2x taller ---
+  if (isMobile) {
+    const mobilePageNode =
+      mobileSide === 'left' ? renderLeftPage(spread) : renderRightPage(spread);
+    const isLastMobilePage = spread === TOTAL_SPREADS - 1 && mobileSide === 'right';
+    const turnAnim = direction === 'next' ? 'animate-mobile-page-next' : 'animate-mobile-page-prev';
+
+    return (
+      <div
+        ref={stageRef}
+        className="w-full max-w-[948px] mx-auto flex justify-center items-center"
+        style={{ WebkitTextSizeAdjust: '100%', textSizeAdjust: '100%' }}
+      >
+        <div
+          className="relative flex items-start justify-center"
+          style={{
+            width: Math.round(MOBILE_FRAME_W * mobileScale),
+            height: Math.round((MOBILE_FRAME_H + 14) * mobileScale),
+          }}
+        >
+          <div
+            className="origin-top"
+            style={{
+              width: MOBILE_FRAME_W,
+              height: MOBILE_FRAME_H,
+              transform: `scale(${mobileScale})`,
+              perspective: '1800px',
+            }}
+          >
+            <div className="relative w-full h-full px-2.5 py-2.5 rounded-[14px] leather-cover book-shadow">
+              <div className="relative flex w-full h-full rounded-[8px] overflow-hidden shadow-[0_2px_8px_rgba(39,39,43,0.22)] bg-[var(--paper-bg)]">
+                {/* Left paper edge stack when viewing even (left) pages */}
+                {mobileSide === 'left' && (
+                  <div className="w-[10px] shrink-0 h-full paper-stack-left" aria-hidden="true" />
+                )}
+
+                {/* Active Single Full Page */}
+                <div
+                  key={`mob-${spread}-${mobileSide}`}
+                  className={`relative flex-1 h-full overflow-hidden ${
+                    mobileSide === 'left' ? 'page-shadow-left' : 'page-shadow-right'
+                  } ${turnAnim}`}
+                >
+                  {mobilePageNode}
+
+                  {/* Left edge tap zone → previous page */}
+                  <button
+                    type="button"
+                    onClick={onPrev}
+                    aria-label="Previous page"
+                    className="absolute inset-y-0 left-0 w-7 z-30 opacity-0"
+                  />
+                  {/* Right edge tap zone → next page */}
+                  {!isLastMobilePage && (
+                    <button
+                      type="button"
+                      onClick={onNext}
+                      aria-label="Next page"
+                      className="absolute inset-y-0 right-0 w-7 z-30 opacity-0"
+                    />
+                  )}
+                </div>
+
+                {/* Right paper edge stack when viewing odd (right) pages */}
+                {mobileSide === 'right' && (
+                  <div className="w-[10px] shrink-0 h-full paper-stack-right" aria-hidden="true" />
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Build Left & Right Facing Pages (and optional live 3D turning leaf) ---
+  const activeFlip = flipState && flipState.to === spread ? flipState : null;
+  const staticLeftNum = activeFlip
+    ? activeFlip.dir === 'next'
+      ? activeFlip.from
+      : activeFlip.to
+    : spread;
+  const staticRightNum = activeFlip
+    ? activeFlip.dir === 'next'
+      ? activeFlip.to
+      : activeFlip.from
+    : spread;
+
+  const leftPage = renderLeftPage(staticLeftNum);
+  const rightPage = renderRightPage(staticRightNum);
 
   return (
     <div
       ref={stageRef}
       className="w-full max-w-[948px] mx-auto flex justify-center items-center"
+      style={{ WebkitTextSizeAdjust: '100%', textSizeAdjust: '100%' }}
     >
       {/* Scaling wrapper matching the exact rendered pixel height so layout never clips or leaves gaps */}
       <div
@@ -207,7 +374,7 @@ export function PassportBook({
             {/* Subtle Ribbon Bookmark hanging from bottom edge of the open book */}
             <button
               type="button"
-              onClick={() => onGoToSpread(spread === 4 ? 8 : 4)}
+              onClick={() => onGoToSpread(spread === 4 ? 9 : 4)}
               title={spread === 4 ? 'Jump to Boarding Pass contact' : 'Jump to Projects'}
               aria-label={spread === 4 ? 'Jump to contact page' : 'Jump to projects'}
               className="absolute -bottom-7 left-[63%] z-0 cursor-pointer transition-transform duration-200 hover:translate-y-1 focus-visible:outline-none"
@@ -217,10 +384,11 @@ export function PassportBook({
               </svg>
             </button>
 
-            {/* Single Open Book Container: Faux-Leather Cover Backing */}
+            {/* Single Open Book Container: Anchored Faux-Leather Cover Backing */}
             <div
-              key={spread}
-              className={`relative z-10 w-full h-full px-3.5 py-3 rounded-[16px] leather-cover book-shadow ${turnAnimClass}`}
+              className={`relative z-10 w-full h-full px-3.5 py-3 rounded-[16px] leather-cover book-shadow ${
+                justOpened ? 'animate-book-open' : ''
+              }`}
             >
               {/* Top & Bottom subtle spine cover notches */}
               <div
@@ -235,15 +403,25 @@ export function PassportBook({
               />
 
               {/* Layered Left & Right Paper Stacks flanking the two facing pages */}
-              <div className="relative flex w-full h-full rounded-[9px] overflow-hidden shadow-[0_2px_8px_rgba(39,39,43,0.22)]">
+              <div className="relative flex w-full h-full rounded-[9px] shadow-[0_2px_8px_rgba(39,39,43,0.22)]">
                 {/* Left Layered Paper Edge Stack */}
-                <div className="w-[11px] shrink-0 h-full paper-stack-left" aria-hidden="true" />
+                <div className="w-[11px] shrink-0 h-full rounded-l-[9px] paper-stack-left" aria-hidden="true" />
 
-                {/* Two Facing Pages Side-by-Side (always 2 columns) */}
-                <div className="relative grid grid-cols-2 flex-1 h-full bg-[var(--paper-bg)]">
+                {/* Two Facing Pages Side-by-Side (3D perspective stage for real leaf turn) */}
+                <div
+                  className="relative grid grid-cols-2 flex-1 h-full bg-[var(--paper-bg)]"
+                  style={{ perspective: '2200px' }}
+                >
                   {/* Left Page (even page number bottom-left) */}
                   <div className="relative h-full overflow-hidden border-r border-[#595366]/24 page-shadow-left">
                     {leftPage}
+                    {activeFlip?.dir === 'next' && (
+                      <div
+                        key={`shadow-l-${activeFlip.key}`}
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#27272B]/28 via-[#27272B]/8 to-transparent animate-leaf-shadow z-20"
+                        aria-hidden="true"
+                      />
+                    )}
                     <button
                       type="button"
                       onClick={onPrev}
@@ -265,6 +443,13 @@ export function PassportBook({
                   {/* Right Page (odd page number bottom-right) */}
                   <div className="relative h-full overflow-hidden page-shadow-right">
                     {rightPage}
+                    {activeFlip?.dir === 'prev' && (
+                      <div
+                        key={`shadow-r-${activeFlip.key}`}
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#27272B]/28 via-[#27272B]/8 to-transparent animate-leaf-shadow z-20"
+                        aria-hidden="true"
+                      />
+                    )}
                     {spread < TOTAL_SPREADS - 1 && (
                       <button
                         type="button"
@@ -274,10 +459,57 @@ export function PassportBook({
                       />
                     )}
                   </div>
+
+                  {/* Live 3D Turning Paper Leaf anchored directly on the center spine */}
+                  {activeFlip && activeFlip.dir === 'next' && (
+                    <div
+                      key={`leaf-next-${activeFlip.key}`}
+                      className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-1/2 z-40 book-leaf-3d animate-turn-next"
+                      style={{ transformOrigin: 'left center' }}
+                      aria-hidden="true"
+                    >
+                      {/* Front of lifting leaf: previous right page */}
+                      <div className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-l border-[#27272B]/12 page-shadow-right shadow-[6px_0_24px_-6px_rgba(39,39,43,0.32)]">
+                        {renderRightPage(activeFlip.from)}
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-front-shade" />
+                      </div>
+                      {/* Back of leaf landing on left: new left page */}
+                      <div
+                        className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-r border-[#27272B]/18 page-shadow-left shadow-[-6px_0_24px_-6px_rgba(39,39,43,0.32)]"
+                        style={{ transform: 'rotateY(180deg)' }}
+                      >
+                        {renderLeftPage(activeFlip.to)}
+                        <div className="absolute inset-0 bg-gradient-to-l from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-back-shade" />
+                      </div>
+                    </div>
+                  )}
+
+                  {activeFlip && activeFlip.dir === 'prev' && (
+                    <div
+                      key={`leaf-prev-${activeFlip.key}`}
+                      className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 z-40 book-leaf-3d animate-turn-prev"
+                      style={{ transformOrigin: 'right center' }}
+                      aria-hidden="true"
+                    >
+                      {/* Front of lifting leaf: previous left page */}
+                      <div className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-r border-[#27272B]/12 page-shadow-left shadow-[-6px_0_24px_-6px_rgba(39,39,43,0.32)]">
+                        {renderLeftPage(activeFlip.from)}
+                        <div className="absolute inset-0 bg-gradient-to-l from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-front-shade" />
+                      </div>
+                      {/* Back of leaf landing on right: new right page */}
+                      <div
+                        className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-l border-[#27272B]/18 page-shadow-right shadow-[6px_0_24px_-6px_rgba(39,39,43,0.32)]"
+                        style={{ transform: 'rotateY(180deg)' }}
+                      >
+                        {renderRightPage(activeFlip.to)}
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-back-shade" />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right Layered Paper Edge Stack */}
-                <div className="w-[11px] shrink-0 h-full paper-stack-right" aria-hidden="true" />
+                <div className="w-[11px] shrink-0 h-full rounded-r-[9px] paper-stack-right" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -292,9 +524,9 @@ export function PassportBook({
   // Right Page = Odd page numbers (bottom-right)
   // =========================================================================
 
-  function renderLeftPage() {
+  function renderLeftPage(s: number) {
     // Spread 1: Inside Cover Diary Note — p. 02
-    if (spread === 1) {
+    if (s === 1) {
       return (
         <div className="paper-lined h-full px-8 py-7 flex flex-col justify-between">
           <div>
@@ -336,7 +568,7 @@ export function PassportBook({
     }
 
     // Spread 2: ID / Bio Polaroid Page — p. 04
-    if (spread === 2) {
+    if (s === 2) {
       return (
         <div className="paper-security h-full px-8 py-7 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[var(--ink-secondary)]">
@@ -394,7 +626,7 @@ export function PassportBook({
     }
 
     // Spread 3: Visas / Skill Stamps (Left Page) — p. 06
-    if (spread === 3) {
+    if (s === 3) {
       const leftSkills = profile.skills.slice(0, 5);
       return (
         <div className="paper-grid h-full px-7 py-7 flex flex-col justify-between">
@@ -447,12 +679,17 @@ export function PassportBook({
     }
 
     // Spreads 4–7: Project Destination Left Page (Diary Entry) — p. 08, 10, 12, 14
-    if (spread >= 4 && spread <= 7) {
-      const proj = profile.projects[spread - 4];
-      return renderProjectDiaryPage(proj, spread - 4);
+    if (s >= 4 && s <= 7) {
+      const proj = profile.projects[s - 4];
+      return renderProjectDiaryPage(proj, s - 4);
     }
 
-    // Spread 8: Testimonials / Customs Notes — p. 16
+    // Spread 8: Zine Spread Left Page — DEFINE ME Crossword — p. 16
+    if (s === 8) {
+      return <ZineCrosswordPage />;
+    }
+
+    // Spread 9: Testimonials / Customs Notes — p. 18
     return (
       <div className="paper-plain h-full px-7 py-7 flex flex-col justify-between">
         <div>
@@ -494,7 +731,7 @@ export function PassportBook({
         </div>
 
         <div className="flex items-center justify-between pt-2.5 text-[var(--ink-secondary)]">
-          <span className="font-mono text-[10px] tabular-nums">p. 16</span>
+          <span className="font-mono text-[10px] tabular-nums">p. 18</span>
           <span className="font-mono text-[9.5px] uppercase tracking-[0.1em]">
             Cleared for collaboration
           </span>
@@ -503,9 +740,9 @@ export function PassportBook({
     );
   }
 
-  function renderRightPage() {
+  function renderRightPage(s: number) {
     // Spread 1: Itinerary Table of Contents — p. 03
-    if (spread === 1) {
+    if (s === 1) {
       const entries = [
         { label: 'ID & Bio Page', sub: 'Portrait, credentials & MRZ', page: '04–05', target: 2 },
         { label: 'Visas & Craft', sub: 'Interactive tool stamps', page: '06–07', target: 3 },
@@ -515,7 +752,8 @@ export function PassportBook({
           page: `${String(idx * 2 + 8).padStart(2, '0')}–${String(idx * 2 + 9).padStart(2, '0')}`,
           target: idx + 4,
         })),
-        { label: 'Customs & Boarding Pass', sub: 'Testimonials, links & resume', page: '16–17', target: 8 },
+        { label: 'Zine Spread', sub: 'Define Me crossword & trace maze', page: '16–17', target: 8 },
+        { label: 'Customs & Boarding Pass', sub: 'Testimonials, links & resume', page: '18–19', target: 9 },
       ];
 
       return (
@@ -563,7 +801,7 @@ export function PassportBook({
     }
 
     // Spread 2: Official Passport Fields + MRZ — p. 05
-    if (spread === 2) {
+    if (s === 2) {
       return (
         <div className="paper-security h-full px-8 py-7 flex flex-col justify-between">
           <div className="space-y-4">
@@ -618,7 +856,7 @@ export function PassportBook({
     }
 
     // Spread 3: Visas & Interactive Stamp Guest Page — p. 07
-    if (spread === 3) {
+    if (s === 3) {
       const rightSkills = profile.skills.slice(5, 10);
       const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
         if ((e.target as HTMLElement).closest('button')) return;
@@ -714,12 +952,17 @@ export function PassportBook({
     }
 
     // Spreads 4–7: Project Destination Right Page (Scrapbook) — p. 09, 11, 13, 15
-    if (spread >= 4 && spread <= 7) {
-      const proj = profile.projects[spread - 4];
-      return renderProjectScrapbookPage(proj, spread - 4);
+    if (s >= 4 && s <= 7) {
+      const proj = profile.projects[s - 4];
+      return renderProjectScrapbookPage(proj, s - 4);
     }
 
-    // Spread 8: Back Page Perforated Boarding Pass Contact — p. 17
+    // Spread 8: Zine Spread Right Page — Cyber-Tailor Connect-the-Dots — p. 17
+    if (s === 8) {
+      return <ZineMazePage />;
+    }
+
+    // Spread 9: Back Page Perforated Boarding Pass Contact — p. 19
     return (
       <div className="paper-alt h-full px-7 py-7 flex flex-col justify-between">
         <div>
@@ -832,7 +1075,7 @@ export function PassportBook({
           >
             Close to Front Cover
           </button>
-          <span className="font-mono text-[10px] tabular-nums">p. 17</span>
+          <span className="font-mono text-[10px] tabular-nums">p. 19</span>
         </div>
       </div>
     );
@@ -935,7 +1178,13 @@ export function PassportBook({
                 src={proj.imageUrl}
                 alt={proj.title}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className={`w-full h-full ${
+                  proj.id === 'printyourfit'
+                    ? 'object-contain bg-white'
+                    : proj.id === 'linux-cake'
+                    ? 'object-contain bg-[#fff6fb]'
+                    : 'object-cover'
+                }`}
               />
               <span className="absolute right-2 bottom-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
                 <Maximize2 className="w-3.5 h-3.5 text-[#27272B]" />

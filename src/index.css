@@ -227,26 +227,75 @@ body {
   border-left: 2px dashed rgba(106, 48, 254, 0.28);
 }
 
-/* Tactile animations */
-@keyframes pageTurnNext {
+/* Tactile 3D center-spine book leaf animations */
+@keyframes bookOpenSoft {
   0% {
-    opacity: 0.45;
-    transform: perspective(1800px) rotateY(-12deg) scale(0.992);
+    opacity: 0.72;
+    transform: perspective(2000px) scale(0.965) translateY(6px);
   }
   100% {
     opacity: 1;
-    transform: perspective(1800px) rotateY(0deg) scale(1);
+    transform: perspective(2000px) scale(1) translateY(0);
   }
 }
 
-@keyframes pageTurnPrev {
+@keyframes leafFlipNext {
   0% {
-    opacity: 0.45;
-    transform: perspective(1800px) rotateY(12deg) scale(0.992);
+    transform: rotateY(0deg);
+  }
+  40% {
+    transform: rotateY(-74deg) skewY(-0.6deg);
   }
   100% {
-    opacity: 1;
-    transform: perspective(1800px) rotateY(0deg) scale(1);
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes leafFlipPrev {
+  0% {
+    transform: rotateY(0deg);
+  }
+  40% {
+    transform: rotateY(74deg) skewY(0.6deg);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes leafShadowLift {
+  0% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes leafFrontDarken {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0.36;
+  }
+}
+
+@keyframes leafBackLighten {
+  0% {
+    opacity: 0.34;
+  }
+  55% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -264,12 +313,70 @@ body {
   100% { transform: scale(1) rotate(var(--stamp-rot, -6deg)); opacity: 1; }
 }
 
+.animate-book-open {
+  animation: bookOpenSoft 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .animate-turn-next {
-  animation: pageTurnNext 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: leafFlipNext 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 .animate-turn-prev {
-  animation: pageTurnPrev 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: leafFlipPrev 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.animate-leaf-shadow {
+  animation: leafShadowLift 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.animate-leaf-front-shade {
+  animation: leafFrontDarken 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.animate-leaf-back-shade {
+  animation: leafBackLighten 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.book-leaf-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.book-leaf-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@keyframes mobilePageNext {
+  0% {
+    opacity: 0.5;
+    transform: rotateY(-18deg) translateX(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes mobilePagePrev {
+  0% {
+    opacity: 0.5;
+    transform: rotateY(18deg) translateX(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0);
+  }
+}
+
+.animate-mobile-page-next {
+  animation: mobilePageNext 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+
+.animate-mobile-page-prev {
+  animation: mobilePagePrev 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: right center;
 }
 
 .animate-straw-wiggle {
@@ -551,8 +658,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-book-open,
   .animate-turn-next,
   .animate-turn-prev,
+  .animate-leaf-shadow,
+  .animate-leaf-front-shade,
+  .animate-leaf-back-shade,
+  .animate-mobile-page-next,
+  .animate-mobile-page-prev,
   .animate-straw-wiggle,
   .animate-stamp-pop,
   .animate-widget-pop,
