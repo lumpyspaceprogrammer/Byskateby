@@ -167,6 +167,7 @@ export function ZineCrosswordPage() {
 
   return (
     <div
+      data-interactive-puzzle="true"
       className="h-full bg-[#FAF9F3] px-4 pt-3.5 pb-2.5 flex flex-col justify-between select-none"
       style={{ WebkitTextSizeAdjust: '100%', textSizeAdjust: '100%' }}
     >
@@ -483,6 +484,7 @@ export function ZineMazePage() {
 
   return (
     <div
+      data-interactive-puzzle="true"
       className="h-full bg-[#FAF9F3] px-4 pt-3.5 pb-2.5 flex flex-col justify-between select-none"
       style={{ WebkitTextSizeAdjust: '100%', textSizeAdjust: '100%' }}
     >

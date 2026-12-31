@@ -1,17 +1,25 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Mail, Volume2, VolumeX } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { DEFAULT_PASSPORT, DESK_BACKDROP_URL } from './data/defaultPassport';
 import type { DiaryTheme, InkColor, VisitorStamp } from './types/passport';
+import type {
+  BookMode,
+  PlacedScrap,
+  ScrapCategory,
+  ScrapItemDef,
+} from './data/scrapbookStickers';
 import { cozyAudio } from './utils/audio';
 import { DeskProps } from './components/DeskProps';
 import { ActiveWidgetModal, type PropWidgetId } from './components/DeskMiniWidgets';
 import { PassportBook, TOTAL_SPREADS } from './components/PassportBook';
+import { ScrapbookStudioBar } from './components/ScrapbookStudioBar';
 import { LightboxModal } from './components/LightboxModal';
 import { BlogNotebookModal } from './components/BlogNotebookModal';
 
 const STORAGE_PROFILE_KEY = 'passport2026_profile_v1';
 const STORAGE_THEME_KEY = 'passport2026_theme_v1';
 const STORAGE_STAMPS_KEY = 'passport2026_visitor_stamps_v1';
+const STORAGE_SCRAPS_KEY = 'passport2026_scraps_v1';
 
 const SPREAD_LABELS = [
   'Front Cover',
@@ -47,6 +55,17 @@ function loadSavedStamps(): VisitorStamp[] {
   }
 }
 
+function loadSavedScraps(): PlacedScrap[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_SCRAPS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function App() {
   const profile = DEFAULT_PASSPORT;
   const [theme] = useState<DiaryTheme>(loadSavedTheme);
@@ -59,6 +78,14 @@ export default function App() {
   const [isMobile, setIsMobile] = useState<boolean>(
     () => typeof window !== 'undefined' && window.innerWidth < 768
   );
+
+  // Interactive junk-journal studio state
+  const [bookMode, setBookMode] = useState<BookMode>('turn');
+  const [zoom, setZoom] = useState<number>(1);
+  const [orbit, setOrbit] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [placedScraps, setPlacedScraps] = useState<PlacedScrap[]>(loadSavedScraps);
+  const [selectedScrapId, setSelectedScrapId] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<ScrapCategory>('all');
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -103,6 +130,15 @@ export default function App() {
       // ignore
     }
   }, [visitorStamps]);
+
+  // Persist user-placed junk-journal scraps per spread
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SCRAPS_KEY, JSON.stringify(placedScraps));
+    } catch {
+      // ignore
+    }
+  }, [placedScraps]);
 
   // Cleanup audio on unmount
   useEffect(() => {
@@ -209,6 +245,65 @@ export default function App() {
     };
     setVisitorStamps((prev) => [...prev.slice(-11), newStamp]);
   };
+
+  const handleAddScrap = (item: ScrapItemDef) => {
+    const targetSpread = spread === 0 ? 1 : spread;
+    if (spread === 0) {
+      setDirection('next');
+      setSpread(1);
+    }
+    const spreadCount = placedScraps.filter((s) => s.spread === targetSpread).length;
+    const maxZ = placedScraps.reduce((m, s) => Math.max(m, s.zIndex), 0);
+    const offset = ((spreadCount % 5) - 2) * 5;
+    const next: PlacedScrap = {
+      uid: `sc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      scrapId: item.id,
+      spread: targetSpread,
+      xPct: 50 + offset,
+      yPct: 48 + ((spreadCount % 3) - 1) * 7,
+      rotation: item.defaultRot + ((spreadCount % 3) - 1) * 4,
+      scale: 1,
+      zIndex: maxZ + 1,
+    };
+    setPlacedScraps((prev) => [...prev, next]);
+    setSelectedScrapId(next.uid);
+    cozyAudio.playStampThump();
+  };
+
+  const handleMoveScrap = (uid: string, xPct: number, yPct: number) => {
+    setPlacedScraps((prev) =>
+      prev.map((s) => (s.uid === uid ? { ...s, xPct, yPct } : s))
+    );
+  };
+
+  const handleUpdateSelected = (patch: Partial<PlacedScrap>) => {
+    if (!selectedScrapId) return;
+    setPlacedScraps((prev) =>
+      prev.map((s) => (s.uid === selectedScrapId ? { ...s, ...patch } : s))
+    );
+  };
+
+  const handleLayerSelected = (dir: 'front' | 'back') => {
+    if (!selectedScrapId) return;
+    setPlacedScraps((prev) => {
+      const zValues = prev.map((s) => s.zIndex);
+      const maxZ = Math.max(0, ...zValues);
+      const minZ = Math.min(0, ...zValues);
+      return prev.map((s) =>
+        s.uid === selectedScrapId
+          ? { ...s, zIndex: dir === 'front' ? maxZ + 1 : Math.max(0, minZ - 1) }
+          : s
+      );
+    });
+  };
+
+  const handleDeleteSelected = () => {
+    if (!selectedScrapId) return;
+    setPlacedScraps((prev) => prev.filter((s) => s.uid !== selectedScrapId));
+    setSelectedScrapId(null);
+  };
+
+  const selectedScrap = placedScraps.find((s) => s.uid === selectedScrapId) ?? null;
 
   const currentLabel =
     spread >= 4 && spread <= 7
@@ -330,9 +425,27 @@ export default function App() {
             direction={direction}
             isMobile={isMobile}
             mobileSide={mobileSide}
-            onGoToSpread={goToSpread}
-            onNext={handleNext}
-            onPrev={handlePrev}
+            bookMode={bookMode}
+            zoom={zoom}
+            orbit={orbit}
+            onOrbitChange={setOrbit}
+            onZoomChange={setZoom}
+            placedScraps={placedScraps}
+            selectedScrapId={selectedScrapId}
+            onSelectScrap={setSelectedScrapId}
+            onMoveScrap={handleMoveScrap}
+            onGoToSpread={(target) => {
+              setSelectedScrapId(null);
+              goToSpread(target);
+            }}
+            onNext={() => {
+              setSelectedScrapId(null);
+              handleNext();
+            }}
+            onPrev={() => {
+              setSelectedScrapId(null);
+              handlePrev();
+            }}
             selectedInk={selectedInk}
             visitorStamps={visitorStamps}
             onAddVisitorStamp={handleAddVisitorStamp}
@@ -363,53 +476,52 @@ export default function App() {
         />
       </main>
 
-      {/* Bottom Compact Flip Controls Bar */}
-      <footer className="relative z-30 pb-4 pt-1 px-4 flex flex-col items-center gap-2">
-        <div className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-[#FAF9FC]/92 backdrop-blur-md border border-[#27272B]/16 shadow-md">
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={spread === 0}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-[#6A30FE]/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
-            aria-label="Previous spread"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <div className="flex items-center gap-2 px-1 font-mono text-[11px] text-[var(--ink-primary)] whitespace-nowrap">
-            <span className="font-bold">{currentLabel}</span>
-            <span aria-hidden="true" className="text-[var(--ink-secondary)]">•</span>
-            <span className="text-[var(--ink-secondary)] tabular-nums">
-              {isMobile
-                ? spread === 0
-                  ? 'Cover'
-                  : `p.${String(mobilePageNumber).padStart(2, '0')}/${mobileTotalPages}`
-                : `${spread + 1}/${TOTAL_SPREADS}`}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            disabled={isAtEnd}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-[#6A30FE]/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
-            aria-label={isMobile ? 'Next page' : 'Next spread'}
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-
-          {/* Compact cozy audio toggle */}
-          <button
-            type="button"
-            onClick={handleToggleMusic}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-primary)] hover:bg-[#6A30FE]/10 border-l border-[#27272B]/14 pl-1 cursor-pointer"
-            aria-label={musicOn ? 'Mute cozy audio' : 'Play cozy audio'}
-            title={musicOn ? 'Mute cozy lo-fi' : 'Play cozy lo-fi'}
-          >
-            {musicOn ? <Volume2 className="w-3.5 h-3.5 text-[var(--ink-accent)]" /> : <VolumeX className="w-3.5 h-3.5 opacity-60" />}
-          </button>
-        </div>
-      </footer>
+      {/* Bottom Minimalist Junk-Journal Studio Dock (turn · stick · orbit · zoom · front · close) */}
+      <ScrapbookStudioBar
+        spread={spread}
+        totalSpreads={TOTAL_SPREADS}
+        isMobile={isMobile}
+        mobilePageNumber={mobilePageNumber}
+        mobileTotalPages={mobileTotalPages}
+        currentLabel={currentLabel}
+        isAtEnd={isAtEnd}
+        bookMode={bookMode}
+        onChangeMode={(mode) => {
+          setBookMode(mode);
+          if (mode !== 'stick') setSelectedScrapId(null);
+        }}
+        zoom={zoom}
+        onZoomIn={() => setZoom((z) => Math.min(1.55, Number((z + 0.14).toFixed(2))))}
+        onZoomOut={() => setZoom((z) => Math.max(0.75, Number((z - 0.14).toFixed(2))))}
+        onResetView={() => {
+          setZoom(1);
+          setOrbit({ x: 0, y: 0 });
+        }}
+        onGoFront={() => {
+          setSelectedScrapId(null);
+          setOrbit({ x: 0, y: 0 });
+          setZoom(1);
+          goToSpread(0);
+        }}
+        onPrev={() => {
+          setSelectedScrapId(null);
+          handlePrev();
+        }}
+        onNext={() => {
+          setSelectedScrapId(null);
+          handleNext();
+        }}
+        musicOn={musicOn}
+        onToggleMusic={handleToggleMusic}
+        activeCategory={activeCategory}
+        onChangeCategory={setActiveCategory}
+        onAddScrap={handleAddScrap}
+        selectedScrap={selectedScrap}
+        onUpdateSelected={handleUpdateSelected}
+        onLayerSelected={handleLayerSelected}
+        onDeleteSelected={handleDeleteSelected}
+        onClearSelected={() => setSelectedScrapId(null)}
+      />
 
       {/* Active Floating / Draggable Pastel Mini-Widget (only one open at a time) */}
       {activeWidget && (

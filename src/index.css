@@ -183,25 +183,33 @@ body {
 .paper-stack-left {
   background: repeating-linear-gradient(
     90deg,
-    #ebe9f0 0px,
-    #ebe9f0 2px,
-    #d7d3de 2px,
-    #d7d3de 3px
+    #f2eff7 0px,
+    #f2eff7 2px,
+    #d6cfdf 2px,
+    #d6cfdf 3px,
+    #fceaf4 3px,
+    #fceaf4 4.5px,
+    #dfd8e8 4.5px,
+    #dfd8e8 5.5px
   );
-  border-right: 1px solid rgba(39, 39, 43, 0.2);
-  box-shadow: inset 2px 0 4px rgba(39, 39, 43, 0.12);
+  border-right: 1px solid rgba(39, 39, 43, 0.22);
+  box-shadow: inset 3px 0 6px rgba(39, 39, 43, 0.14);
 }
 
 .paper-stack-right {
   background: repeating-linear-gradient(
     90deg,
-    #d7d3de 0px,
-    #d7d3de 1px,
-    #ebe9f0 1px,
-    #ebe9f0 3px
+    #dfd8e8 0px,
+    #dfd8e8 1.5px,
+    #f2eff7 1.5px,
+    #f2eff7 3.5px,
+    #fceaf4 3.5px,
+    #fceaf4 5px,
+    #d2cbdc 5px,
+    #d2cbdc 6px
   );
-  border-left: 1px solid rgba(39, 39, 43, 0.2);
-  box-shadow: inset -2px 0 4px rgba(39, 39, 43, 0.12);
+  border-left: 1px solid rgba(39, 39, 43, 0.22);
+  box-shadow: inset -3px 0 6px rgba(39, 39, 43, 0.14);
 }
 
 .washi-tape {
@@ -227,11 +235,11 @@ body {
   border-left: 2px dashed rgba(106, 48, 254, 0.28);
 }
 
-/* Tactile 3D center-spine book leaf animations */
+/* Tactile 3D center-spine book leaf & cover swing animations */
 @keyframes bookOpenSoft {
   0% {
-    opacity: 0.72;
-    transform: perspective(2000px) scale(0.965) translateY(6px);
+    opacity: 0.85;
+    transform: perspective(2000px) scale(0.955) translateY(8px);
   }
   100% {
     opacity: 1;
@@ -239,12 +247,33 @@ body {
   }
 }
 
+@keyframes coverSwingOpen {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes coverShadowFade {
+  0% {
+    opacity: 0.48;
+  }
+  55% {
+    opacity: 0.26;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes leafFlipNext {
   0% {
     transform: rotateY(0deg);
   }
-  40% {
-    transform: rotateY(-74deg) skewY(-0.6deg);
+  42% {
+    transform: rotateY(-78deg) skewY(-0.9deg);
   }
   100% {
     transform: rotateY(-180deg);
@@ -255,11 +284,41 @@ body {
   0% {
     transform: rotateY(0deg);
   }
-  40% {
-    transform: rotateY(74deg) skewY(0.6deg);
+  42% {
+    transform: rotateY(78deg) skewY(0.9deg);
   }
   100% {
     transform: rotateY(180deg);
+  }
+}
+
+@keyframes leafCurlSliceNext {
+  0% {
+    transform: rotateY(0deg);
+  }
+  30% {
+    transform: rotateY(-11deg);
+  }
+  65% {
+    transform: rotateY(-4deg);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+
+@keyframes leafCurlSlicePrev {
+  0% {
+    transform: rotateY(0deg);
+  }
+  30% {
+    transform: rotateY(11deg);
+  }
+  65% {
+    transform: rotateY(4deg);
+  }
+  100% {
+    transform: rotateY(0deg);
   }
 }
 
@@ -267,8 +326,8 @@ body {
   0% {
     opacity: 0;
   }
-  42% {
-    opacity: 0.32;
+  40% {
+    opacity: 0.36;
   }
   100% {
     opacity: 0;
@@ -279,19 +338,19 @@ body {
   0% {
     opacity: 0;
   }
-  50% {
-    opacity: 0.24;
+  45% {
+    opacity: 0.22;
   }
   100% {
-    opacity: 0.36;
+    opacity: 0.38;
   }
 }
 
 @keyframes leafBackLighten {
   0% {
-    opacity: 0.34;
+    opacity: 0.36;
   }
-  55% {
+  50% {
     opacity: 0.16;
   }
   100% {
@@ -314,27 +373,43 @@ body {
 }
 
 .animate-book-open {
-  animation: bookOpenSoft 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: bookOpenSoft 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-cover-swing {
+  animation: coverSwingOpen 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
+}
+
+.animate-cover-shadow {
+  animation: coverShadowFade 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
 }
 
 .animate-turn-next {
-  animation: leafFlipNext 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: leafFlipNext 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
 }
 
 .animate-turn-prev {
-  animation: leafFlipPrev 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: leafFlipPrev 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
+}
+
+.animate-curl-slice-next {
+  animation: leafCurlSliceNext 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
+}
+
+.animate-curl-slice-prev {
+  animation: leafCurlSlicePrev 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
 }
 
 .animate-leaf-shadow {
-  animation: leafShadowLift 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: leafShadowLift 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
 }
 
 .animate-leaf-front-shade {
-  animation: leafFrontDarken 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: leafFrontDarken 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
 }
 
 .animate-leaf-back-shade {
-  animation: leafBackLighten 580ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: leafBackLighten 680ms cubic-bezier(0.28, 0.72, 0.14, 1) forwards;
 }
 
 .book-leaf-3d {
@@ -659,8 +734,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-book-open,
+  .animate-cover-swing,
+  .animate-cover-shadow,
   .animate-turn-next,
   .animate-turn-prev,
+  .animate-curl-slice-next,
+  .animate-curl-slice-prev,
   .animate-leaf-shadow,
   .animate-leaf-front-shade,
   .animate-leaf-back-shade,

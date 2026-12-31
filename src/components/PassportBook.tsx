@@ -25,6 +25,17 @@ import {
   VisitorInkMark,
 } from './StampArt';
 import { ZineCrosswordPage, ZineMazePage } from './ZineSpread';
+import {
+  BuiltInSpreadDecor,
+  ClosedCoverUnderStack,
+  ScrapPieceGraphic,
+  SpreadEdgeOverflow,
+} from './JunkJournalEphemera';
+import {
+  getScrapDef,
+  type BookMode,
+  type PlacedScrap,
+} from '../data/scrapbookStickers';
 
 export const TOTAL_SPREADS = 10; // 0 cover, 1 (p.02–03) intro, 2 (p.04–05) bio, 3 (p.06–07) skills, 4–7 (p.08–15) projects, 8 (p.16–17) zine spread, 9 (p.18–19) notes & contact
 
@@ -32,6 +43,7 @@ const SPREAD_WIDTH = 948;
 const SPREAD_HEIGHT = 556;
 const COVER_WIDTH = 386;
 const COVER_HEIGHT = 520;
+const CURVE_SLICES = 6;
 
 interface PassportBookProps {
   profile: PassportProfile;
@@ -39,6 +51,15 @@ interface PassportBookProps {
   direction: 'next' | 'prev';
   isMobile?: boolean;
   mobileSide?: 'left' | 'right';
+  bookMode?: BookMode;
+  zoom?: number;
+  orbit?: { x: number; y: number };
+  onOrbitChange?: (next: { x: number; y: number }) => void;
+  onZoomChange?: (next: number) => void;
+  placedScraps?: PlacedScrap[];
+  selectedScrapId?: string | null;
+  onSelectScrap?: (uid: string | null) => void;
+  onMoveScrap?: (uid: string, xPct: number, yPct: number) => void;
   onGoToSpread: (target: number) => void;
   onNext: () => void;
   onPrev: () => void;
@@ -58,6 +79,15 @@ export function PassportBook({
   direction,
   isMobile = false,
   mobileSide = 'left',
+  bookMode = 'turn',
+  zoom = 1,
+  orbit = { x: 0, y: 0 },
+  onOrbitChange,
+  onZoomChange,
+  placedScraps = [],
+  selectedScrapId = null,
+  onSelectScrap,
+  onMoveScrap,
   onGoToSpread,
   onNext,
   onPrev,
@@ -78,7 +108,22 @@ export function PassportBook({
     dir: 'next' | 'prev';
     key: number;
   } | null>(null);
-  const [justOpened, setJustOpened] = useState(false);
+  const [coverSwinging, setCoverSwinging] = useState(false);
+  const [dragTurn, setDragTurn] = useState<{
+    dir: 'next' | 'prev';
+    progress: number;
+    startX: number;
+  } | null>(null);
+  const orbitDragRef = useRef<{ startX: number; startY: number; ox: number; oy: number } | null>(null);
+  const scrapDragRef = useRef<{
+    uid: string;
+    startX: number;
+    startY: number;
+    origXPct: number;
+    origYPct: number;
+  } | null>(null);
+  const bookSurfaceRef = useRef<HTMLDivElement>(null);
+
   const prevSpreadRef = useRef<number>(spread);
   const flipTimerRef = useRef<number | null>(null);
   const flipKeyRef = useRef<number>(0);
@@ -118,19 +163,23 @@ export function PassportBook({
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    if (reduced || prev === 0 || spread === 0) {
+    if (reduced || spread === 0) {
       setFlipState(null);
-      if (prev === 0 && spread > 0 && !reduced) {
-        setJustOpened(true);
-        flipTimerRef.current = window.setTimeout(() => {
-          setJustOpened(false);
-          flipTimerRef.current = null;
-        }, 380);
-      }
+      setCoverSwinging(false);
       return;
     }
 
-    setJustOpened(false);
+    if (prev === 0 && spread > 0) {
+      setFlipState(null);
+      setCoverSwinging(true);
+      flipTimerRef.current = window.setTimeout(() => {
+        setCoverSwinging(false);
+        flipTimerRef.current = null;
+      }, 690);
+      return;
+    }
+
+    setCoverSwinging(false);
     flipKeyRef.current += 1;
     setFlipState({
       from: prev,
@@ -142,7 +191,7 @@ export function PassportBook({
     flipTimerRef.current = window.setTimeout(() => {
       setFlipState(null);
       flipTimerRef.current = null;
-    }, 590);
+    }, 690);
   }, [spread]);
 
   useEffect(() => {
@@ -170,48 +219,170 @@ export function PassportBook({
   // Proportional scale so the book fills the viewport generously on both desktop & mobile
   const vhCap =
     typeof window !== 'undefined' && isMobile
-      ? Math.max(0.56, (window.innerHeight - 208) / MOBILE_FRAME_H)
+      ? Math.max(0.56, (window.innerHeight - 220) / MOBILE_FRAME_H)
       : 1;
-  const spreadScale = Math.min(1, Math.max(0.36, availableWidth / SPREAD_WIDTH));
-  const mobileScale = Math.min(1, Math.max(0.56, (availableWidth - 4) / MOBILE_FRAME_W), vhCap);
+  const spreadScale = Math.min(1, Math.max(0.36, availableWidth / (SPREAD_WIDTH + (isMobile ? 0 : 90))));
+  const mobileScale = Math.min(1, Math.max(0.56, (availableWidth - 16) / MOBILE_FRAME_W), vhCap);
   const coverScale = Math.min(
-    isMobile ? 1.05 : 1,
-    Math.max(0.68, (availableWidth - 4) / (COVER_WIDTH + 10)),
+    isMobile ? 0.96 : 1,
+    Math.max(0.62, (availableWidth - 68) / (COVER_WIDTH + 72)),
     typeof window !== 'undefined' && isMobile
-      ? Math.max(0.62, (window.innerHeight - 216) / (COVER_HEIGHT + 46))
+      ? Math.max(0.58, (window.innerHeight - 235) / (COVER_HEIGHT + 64))
       : 1
   );
 
-  // --- Closed Front Cover (Spread 0) ---
+  // Dynamic orbit / wheel handlers
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (bookMode === 'orbit') {
+      if ((e.target as HTMLElement).closest('button, a')) return;
+      orbitDragRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        ox: orbit.x,
+        oy: orbit.y,
+      };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    if (bookMode === 'turn' && spread > 0 && !flipState && !coverSwinging) {
+      const target = e.target as HTMLElement;
+      if (target.closest('button, a, input, textarea, [data-interactive-puzzle="true"]')) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      if (relX > 0.52 && spread < TOTAL_SPREADS - 1) {
+        setDragTurn({ dir: 'next', progress: 0, startX: e.clientX });
+      } else if (relX < 0.48 && spread > 0) {
+        setDragTurn({ dir: 'prev', progress: 0, startX: e.clientX });
+      }
+    }
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (orbitDragRef.current && onOrbitChange) {
+      const dx = e.clientX - orbitDragRef.current.startX;
+      const dy = e.clientY - orbitDragRef.current.startY;
+      onOrbitChange({
+        x: Math.max(-24, Math.min(24, orbitDragRef.current.ox - dy * 0.14)),
+        y: Math.max(-32, Math.min(32, orbitDragRef.current.oy + dx * 0.18)),
+      });
+      return;
+    }
+
+    if (dragTurn) {
+      const delta = Math.abs(e.clientX - dragTurn.startX);
+      if (delta < 8 && dragTurn.progress === 0) return;
+      const span = Math.max(220, (bookSurfaceRef.current?.clientWidth || 680) * 0.42);
+      const raw =
+        dragTurn.dir === 'next'
+          ? (dragTurn.startX - e.clientX) / span
+          : (e.clientX - dragTurn.startX) / span;
+      setDragTurn({ ...dragTurn, progress: Math.max(0, Math.min(1, raw)) });
+    }
+  };
+
+  const handleStagePointerUp = () => {
+    orbitDragRef.current = null;
+    if (dragTurn) {
+      const { dir, progress } = dragTurn;
+      setDragTurn(null);
+      if (progress > 0.22) {
+        if (dir === 'next') onNext();
+        else onPrev();
+      }
+    }
+  };
+
+  const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (bookMode !== 'orbit' || !onZoomChange) return;
+    e.preventDefault();
+    const next = Math.max(0.75, Math.min(1.55, zoom - e.deltaY * 0.0012));
+    onZoomChange(Number(next.toFixed(2)));
+  };
+
+  const handleScrapPointerDown = (
+    e: React.PointerEvent<HTMLDivElement>,
+    item: PlacedScrap
+  ) => {
+    if (bookMode !== 'stick') return;
+    e.stopPropagation();
+    onSelectScrap?.(item.uid);
+    scrapDragRef.current = {
+      uid: item.uid,
+      startX: e.clientX,
+      startY: e.clientY,
+      origXPct: item.xPct,
+      origYPct: item.yPct,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleScrapPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = scrapDragRef.current;
+    if (!drag || !bookSurfaceRef.current || !onMoveScrap) return;
+    e.stopPropagation();
+    const rect = bookSurfaceRef.current.getBoundingClientRect();
+    const dxPct = ((e.clientX - drag.startX) / rect.width) * 100;
+    const dyPct = ((e.clientY - drag.startY) / rect.height) * 100;
+    onMoveScrap(
+      drag.uid,
+      Math.max(-18, Math.min(118, drag.origXPct + dxPct)),
+      Math.max(-18, Math.min(118, drag.origYPct + dyPct))
+    );
+  };
+
+  const handleScrapPointerUp = () => {
+    scrapDragRef.current = null;
+  };
+
+  const bookTransform = `scale(${spreadScale * zoom}) rotateX(${orbit.x}deg) rotateY(${orbit.y}deg)`;
+  const coverTransform = `scale(${coverScale * zoom}) rotateX(${orbit.x}deg) rotateY(${orbit.y}deg)`;
+
+  // --- Closed Front Cover (Spread 0) with overflowing junk-journal ephemera ---
   if (spread === 0) {
     return (
       <div
         ref={stageRef}
-        className="w-full max-w-[948px] mx-auto flex justify-center items-center"
-        style={{ WebkitTextSizeAdjust: '100%', textSizeAdjust: '100%' }}
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={handleStagePointerUp}
+        onPointerCancel={handleStagePointerUp}
+        onWheel={handleStageWheel}
+        className={`w-full max-w-[1040px] mx-auto flex justify-center items-center ${
+          bookMode === 'orbit' ? 'cursor-grab active:cursor-grabbing' : ''
+        }`}
+        style={{
+          WebkitTextSizeAdjust: '100%',
+          textSizeAdjust: '100%',
+          perspective: '2200px',
+        }}
       >
         <div
           className="relative flex items-center justify-center"
           style={{
-            width: Math.round(COVER_WIDTH * coverScale),
-            height: Math.round((COVER_HEIGHT + 46) * coverScale),
+            width: Math.round((COVER_WIDTH + 90) * coverScale),
+            height: Math.round((COVER_HEIGHT + 64) * coverScale),
           }}
         >
           <div
-            className="relative flex flex-col items-center justify-center animate-book-open origin-center"
+            className="relative flex flex-col items-center justify-center animate-book-open origin-center transition-transform duration-150 ease-out"
             style={{
               width: COVER_WIDTH,
               height: COVER_HEIGHT,
-              transform: `scale(${coverScale})`,
+              transform: coverTransform,
+              transformStyle: 'preserve-3d',
             }}
           >
-            {/* Satin Ribbon Bookmark peeking beneath the cover (tinted purple to match the bow) */}
+            {/* Fanned overflowing junk-journal tabs, gingham tape, airmail & tags peeking behind cover */}
+            <ClosedCoverUnderStack onGoToSpread={onGoToSpread} />
+
+            {/* Satin Ribbon Bookmark peeking beneath the cover (purple to match bow) */}
             <button
               type="button"
               onClick={() => onGoToSpread(4)}
               title="Jump straight to bookmarked projects"
               aria-label="Open bookmarked projects"
-              className="absolute -bottom-11 left-[67%] -translate-x-1/2 z-0 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff0d8]"
+              className="absolute -bottom-11 left-[67%] -translate-x-1/2 z-[2] group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff0d8]"
             >
               <svg
                 viewBox="0 0 38 64"
@@ -225,7 +396,7 @@ export function PassportBook({
               </svg>
             </button>
 
-            {/* Custom Illustrated / Embellished Cover Cutout */}
+            {/* Exact untouched Skate Byrne cover cutout */}
             <button
               type="button"
               onClick={() => onNext()}
@@ -237,7 +408,7 @@ export function PassportBook({
                 alt="Skate Byrne cream cover with purple ribbon bow, green plumbob charm, and pastel rhinestone gems"
                 referrerPolicy="no-referrer"
                 draggable={false}
-                className="pointer-events-none select-none absolute max-w-none [filter:drop-shadow(0_22px_30px_rgba(66,36,28,0.34))_drop-shadow(0_6px_12px_rgba(66,36,28,0.2))]"
+                className="pointer-events-none select-none absolute max-w-none [filter:drop-shadow(0_22px_30px_rgba(39,39,43,0.34))_drop-shadow(0_6px_12px_rgba(39,39,43,0.2))]"
                 style={{
                   width: '142.45%',
                   left: '-22.25%',
@@ -257,12 +428,13 @@ export function PassportBook({
     );
   }
 
-  // --- Mobile Single-Page Book Mode (< 768px): fills ~92% phone width & >2x taller ---
+  // --- Mobile Single-Page Book Mode (< 768px): fills phone width & >2x taller with swipe & edge peeks ---
   if (isMobile) {
     const mobilePageNode =
       mobileSide === 'left' ? renderLeftPage(spread) : renderRightPage(spread);
     const isLastMobilePage = spread === TOTAL_SPREADS - 1 && mobileSide === 'right';
     const turnAnim = direction === 'next' ? 'animate-mobile-page-next' : 'animate-mobile-page-prev';
+    const spreadScraps = placedScraps.filter((s) => s.spread === spread);
 
     return (
       <div
@@ -274,10 +446,11 @@ export function PassportBook({
           className="relative flex items-start justify-center"
           style={{
             width: Math.round(MOBILE_FRAME_W * mobileScale),
-            height: Math.round((MOBILE_FRAME_H + 14) * mobileScale),
+            height: Math.round((MOBILE_FRAME_H + 18) * mobileScale),
           }}
         >
           <div
+            ref={bookSurfaceRef}
             className="origin-top"
             style={{
               width: MOBILE_FRAME_W,
@@ -286,21 +459,28 @@ export function PassportBook({
               perspective: '1800px',
             }}
           >
-            <div className="relative w-full h-full px-2.5 py-2.5 rounded-[14px] leather-cover book-shadow">
-              <div className="relative flex w-full h-full rounded-[8px] overflow-hidden shadow-[0_2px_8px_rgba(39,39,43,0.22)] bg-[var(--paper-bg)]">
+            {/* Subtle overflowing tape & tag peek behind the mobile book frame */}
+            <div className="pointer-events-none absolute -top-3 right-6 w-[86px] h-[18px] z-0" style={{ transform: 'rotate(2deg)' }}>
+              <ScrapPieceGraphic scrapId="tape-lime-gingham" />
+            </div>
+            <div className="pointer-events-none absolute top-20 -right-3 w-[34px] h-[112px] bg-[#ffd2ec] border border-[#27272B]/15 shadow-sm z-0" style={{ transform: 'rotate(2deg)' }} />
+
+            <div className="relative z-10 w-full h-full px-2.5 py-2.5 rounded-[14px] leather-cover book-shadow">
+              <div className="relative flex w-full h-full rounded-[8px] shadow-[0_2px_8px_rgba(39,39,43,0.22)] bg-[var(--paper-bg)]">
                 {/* Left paper edge stack when viewing even (left) pages */}
                 {mobileSide === 'left' && (
-                  <div className="w-[10px] shrink-0 h-full paper-stack-left" aria-hidden="true" />
+                  <div className="w-[11px] shrink-0 h-full rounded-l-[8px] paper-stack-left" aria-hidden="true" />
                 )}
 
                 {/* Active Single Full Page */}
                 <div
                   key={`mob-${spread}-${mobileSide}`}
-                  className={`relative flex-1 h-full overflow-hidden ${
+                  className={`relative flex-1 h-full overflow-hidden rounded-[6px] ${
                     mobileSide === 'left' ? 'page-shadow-left' : 'page-shadow-right'
                   } ${turnAnim}`}
                 >
                   {mobilePageNode}
+                  <BuiltInSpreadDecor spread={spread} side={mobileSide} />
 
                   {/* Left edge tap zone → previous page */}
                   <button
@@ -322,62 +502,264 @@ export function PassportBook({
 
                 {/* Right paper edge stack when viewing odd (right) pages */}
                 {mobileSide === 'right' && (
-                  <div className="w-[10px] shrink-0 h-full paper-stack-right" aria-hidden="true" />
+                  <div className="w-[11px] shrink-0 h-full rounded-r-[8px] paper-stack-right" aria-hidden="true" />
                 )}
               </div>
             </div>
+
+            {/* User-placed scrapbook items on mobile */}
+            {spreadScraps.map((item) => {
+              const def = getScrapDef(item.scrapId);
+              if (!def) return null;
+              const isSelected = selectedScrapId === item.uid && bookMode === 'stick';
+              return (
+                <div
+                  key={item.uid}
+                  onPointerDown={(e) => handleScrapPointerDown(e, item)}
+                  onPointerMove={handleScrapPointerMove}
+                  onPointerUp={handleScrapPointerUp}
+                  onPointerCancel={handleScrapPointerUp}
+                  style={{
+                    left: `${item.xPct}%`,
+                    top: `${item.yPct}%`,
+                    width: def.defaultW * 0.85,
+                    height: def.defaultH * 0.85,
+                    zIndex: 40 + item.zIndex,
+                    transform: `translate(-50%, -50%) rotate(${item.rotation}deg) scale(${item.scale})`,
+                  }}
+                  className={`absolute ${
+                    bookMode === 'stick' ? 'cursor-move pointer-events-auto touch-none' : 'pointer-events-none'
+                  } ${isSelected ? 'ring-2 ring-dashed ring-[#6A30FE] rounded-[3px]' : ''}`}
+                >
+                  <ScrapPieceGraphic scrapId={item.scrapId} />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
     );
   }
 
-  // --- Build Left & Right Facing Pages (and optional live 3D turning leaf) ---
+  // --- Build Left & Right Facing Pages (and optional live 3D curved turning leaf) ---
   const activeFlip = flipState && flipState.to === spread ? flipState : null;
+  const effectiveDrag = !activeFlip && dragTurn && dragTurn.progress > 0.01 ? dragTurn : null;
+
   const staticLeftNum = activeFlip
     ? activeFlip.dir === 'next'
       ? activeFlip.from
       : activeFlip.to
+    : effectiveDrag?.dir === 'prev'
+    ? Math.max(0, spread - 1)
     : spread;
   const staticRightNum = activeFlip
     ? activeFlip.dir === 'next'
       ? activeFlip.to
       : activeFlip.from
+    : effectiveDrag?.dir === 'next'
+    ? Math.min(TOTAL_SPREADS - 1, spread + 1)
     : spread;
 
-  const leftPage = renderLeftPage(staticLeftNum);
-  const rightPage = renderRightPage(staticRightNum);
+  const leftPage = staticLeftNum > 0 ? renderLeftPage(staticLeftNum) : null;
+  const rightPage = staticRightNum > 0 ? renderRightPage(staticRightNum) : null;
+
+  // Dynamic proportional page-stack thickness (shifts weight as you read through the book!)
+  const progressRatio = Math.max(0, Math.min(1, (spread - 1) / Math.max(1, TOTAL_SPREADS - 2)));
+  const leftStackWidth = Math.round(7 + progressRatio * 12);
+  const rightStackWidth = Math.round(19 - progressRatio * 12);
+
+  const spreadScraps = placedScraps.filter((s) => s.spread === spread);
+
+  // Curved multi-slice turning leaf builder (recursive nested hinges = true cylindrical paper curl!)
+  const renderCurvedLeaf = (
+    dir: 'next' | 'prev',
+    frontNode: React.ReactNode,
+    backNode: React.ReactNode,
+    leafKey: string,
+    dragProgress: number | null
+  ) => {
+    const pageHalfW = Math.round((SPREAD_WIDTH - 28 - leftStackWidth - rightStackWidth) / 2);
+    const sliceW = pageHalfW / CURVE_SLICES;
+    const baseAngle =
+      dragProgress !== null
+        ? dir === 'next'
+          ? -180 * dragProgress
+          : 180 * dragProgress
+        : 0;
+    const sliceBend =
+      dragProgress !== null
+        ? (dir === 'next' ? -1 : 1) * Math.sin(dragProgress * Math.PI) * 10.5
+        : 0;
+
+    const buildSlice = (idx: number): React.ReactNode => {
+      if (idx >= CURVE_SLICES) return null;
+      const offsetPx = dir === 'next' ? -idx * sliceW : -(CURVE_SLICES - 1 - idx) * sliceW;
+      const isRoot = idx === 0;
+      const isFirstFaceRight = dir === 'next';
+
+      // Soft curved lighting along each slice to accentuate the cylindrical arch
+      const shadePct = idx / CURVE_SLICES;
+
+      const sliceStyle: React.CSSProperties = {
+        width: `${sliceW + 0.8}px`,
+        transformOrigin: dir === 'next' ? 'left center' : 'right center',
+        transformStyle: 'preserve-3d',
+        left: isRoot ? undefined : dir === 'next' ? `${sliceW - 0.5}px` : undefined,
+        right: isRoot ? undefined : dir === 'prev' ? `${sliceW - 0.5}px` : undefined,
+        transform:
+          dragProgress !== null
+            ? isRoot
+              ? `rotateY(${baseAngle}deg)`
+              : `rotateY(${sliceBend}deg)`
+            : undefined,
+      };
+
+      const animClass =
+        dragProgress !== null
+          ? ''
+          : isRoot
+          ? dir === 'next'
+            ? 'animate-turn-next'
+            : 'animate-turn-prev'
+          : dir === 'next'
+          ? 'animate-curl-slice-next'
+          : 'animate-curl-slice-prev';
+
+      return (
+        <div
+          className={`absolute top-0 bottom-0 book-leaf-3d ${animClass}`}
+          style={sliceStyle}
+        >
+          {/* Front face of slice (leaving page) */}
+          <div
+            className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)]"
+            style={{
+              boxShadow: isRoot
+                ? undefined
+                : dir === 'next'
+                ? '1px 0 0 rgba(255,255,255,0.22)'
+                : '-1px 0 0 rgba(255,255,255,0.22)',
+            }}
+          >
+            <div
+              className="absolute top-0 bottom-0"
+              style={{
+                width: `${pageHalfW}px`,
+                left: `${offsetPx}px`,
+              }}
+            >
+              {frontNode}
+            </div>
+            <div
+              className={`absolute inset-0 pointer-events-none ${
+                dragProgress !== null ? '' : 'animate-leaf-front-shade'
+              }`}
+              style={{
+                background: isFirstFaceRight
+                  ? `linear-gradient(90deg, rgba(39,39,43,${0.26 - shadePct * 0.14}), rgba(255,255,255,${shadePct * 0.18}))`
+                  : `linear-gradient(270deg, rgba(39,39,43,${0.26 - shadePct * 0.14}), rgba(255,255,255,${shadePct * 0.18}))`,
+                opacity: dragProgress !== null ? Math.sin(dragProgress * Math.PI) * 0.65 : undefined,
+              }}
+            />
+          </div>
+
+          {/* Back face of slice (arriving page) */}
+          <div
+            className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)]"
+            style={{ transform: 'rotateY(180deg)' }}
+          >
+            <div
+              className="absolute top-0 bottom-0"
+              style={{
+                width: `${pageHalfW}px`,
+                left: `${-(pageHalfW - sliceW) - offsetPx}px`,
+              }}
+            >
+              {backNode}
+            </div>
+            <div
+              className={`absolute inset-0 pointer-events-none ${
+                dragProgress !== null ? '' : 'animate-leaf-back-shade'
+              }`}
+              style={{
+                background: isFirstFaceRight
+                  ? `linear-gradient(270deg, rgba(39,39,43,${0.24 - shadePct * 0.12}), rgba(255,255,255,${shadePct * 0.14}))`
+                  : `linear-gradient(90deg, rgba(39,39,43,${0.24 - shadePct * 0.12}), rgba(255,255,255,${shadePct * 0.14}))`,
+                opacity: dragProgress !== null ? Math.sin(dragProgress * Math.PI) * 0.55 : undefined,
+              }}
+            />
+          </div>
+
+          {buildSlice(idx + 1)}
+        </div>
+      );
+    };
+
+    return (
+      <div
+        key={leafKey}
+        className={`pointer-events-none absolute top-0 bottom-0 z-40 book-leaf-3d ${
+          dir === 'next' ? 'left-1/2' : 'right-1/2'
+        }`}
+        style={{
+          width: `${sliceW}px`,
+          transformOrigin: dir === 'next' ? 'left center' : 'right center',
+        }}
+        aria-hidden="true"
+      >
+        {buildSlice(0)}
+      </div>
+    );
+  };
 
   return (
     <div
       ref={stageRef}
-      className="w-full max-w-[948px] mx-auto flex justify-center items-center"
-      style={{ WebkitTextSizeAdjust: '100%', textSizeAdjust: '100%' }}
+      onPointerDown={handleStagePointerDown}
+      onPointerMove={handleStagePointerMove}
+      onPointerUp={handleStagePointerUp}
+      onPointerCancel={handleStagePointerUp}
+      onWheel={handleStageWheel}
+      onClick={() => {
+        if (bookMode === 'stick' && selectedScrapId) onSelectScrap?.(null);
+      }}
+      className={`w-full max-w-[1060px] mx-auto flex justify-center items-center ${
+        bookMode === 'orbit' ? 'cursor-grab active:cursor-grabbing' : ''
+      }`}
+      style={{
+        WebkitTextSizeAdjust: '100%',
+        textSizeAdjust: '100%',
+        perspective: '2400px',
+      }}
     >
       {/* Scaling wrapper matching the exact rendered pixel height so layout never clips or leaves gaps */}
       <div
         className="relative flex items-start justify-center"
         style={{
-          width: Math.round(SPREAD_WIDTH * spreadScale),
-          height: Math.round((SPREAD_HEIGHT + 22) * spreadScale),
+          width: Math.round((SPREAD_WIDTH + 90) * spreadScale),
+          height: Math.round((SPREAD_HEIGHT + 46) * spreadScale),
         }}
       >
         <div
-          className="origin-top"
+          className="origin-top transition-transform duration-150 ease-out"
           style={{
             width: SPREAD_WIDTH,
             height: SPREAD_HEIGHT,
-            transform: `scale(${spreadScale})`,
+            transform: bookTransform,
+            transformStyle: 'preserve-3d',
           }}
         >
-          <div className="relative w-full h-full">
+          <div ref={bookSurfaceRef} className="relative w-full h-full">
+            {/* Overstuffed Junk-Journal Tabs, Gingham Tapes, Envelopes & Ticket Stubs Peeking Out */}
+            <SpreadEdgeOverflow spread={spread} onGoToSpread={onGoToSpread} />
+
             {/* Subtle Ribbon Bookmark hanging from bottom edge of the open book */}
             <button
               type="button"
               onClick={() => onGoToSpread(spread === 4 ? 9 : 4)}
               title={spread === 4 ? 'Jump to Boarding Pass contact' : 'Jump to Projects'}
               aria-label={spread === 4 ? 'Jump to contact page' : 'Jump to projects'}
-              className="absolute -bottom-7 left-[63%] z-0 cursor-pointer transition-transform duration-200 hover:translate-y-1 focus-visible:outline-none"
+              className="absolute -bottom-8 left-[63%] z-[2] cursor-pointer transition-transform duration-200 hover:translate-y-1 focus-visible:outline-none"
             >
               <svg viewBox="0 0 28 38" className="w-6 h-9 drop-shadow-sm" fill="none" aria-hidden="true">
                 <path d="M2 0H26V36L14 27L2 36V0Z" fill="var(--ribbon-color)" />
@@ -385,11 +767,7 @@ export function PassportBook({
             </button>
 
             {/* Single Open Book Container: Anchored Faux-Leather Cover Backing */}
-            <div
-              className={`relative z-10 w-full h-full px-3.5 py-3 rounded-[16px] leather-cover book-shadow ${
-                justOpened ? 'animate-book-open' : ''
-              }`}
-            >
+            <div className="relative z-10 w-full h-full px-3.5 py-3 rounded-[16px] leather-cover book-shadow">
               {/* Top & Bottom subtle spine cover notches */}
               <div
                 className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-12 h-3 rounded-b-sm opacity-45"
@@ -402,32 +780,45 @@ export function PassportBook({
                 aria-hidden="true"
               />
 
-              {/* Layered Left & Right Paper Stacks flanking the two facing pages */}
-              <div className="relative flex w-full h-full rounded-[9px] shadow-[0_2px_8px_rgba(39,39,43,0.22)]">
+              {/* Layered Left & Right Paper Stacks shifting thickness as you read */}
+              <div className="relative flex w-full h-full rounded-[9px] shadow-[0_2px_10px_rgba(39,39,43,0.24)]">
                 {/* Left Layered Paper Edge Stack */}
-                <div className="w-[11px] shrink-0 h-full rounded-l-[9px] paper-stack-left" aria-hidden="true" />
+                <div
+                  className="shrink-0 h-full rounded-l-[9px] paper-stack-left transition-[width] duration-300"
+                  style={{ width: `${leftStackWidth}px` }}
+                  aria-hidden="true"
+                />
 
-                {/* Two Facing Pages Side-by-Side (3D perspective stage for real leaf turn) */}
+                {/* Two Facing Pages Side-by-Side (3D perspective stage for real curved leaf turn) */}
                 <div
                   className="relative grid grid-cols-2 flex-1 h-full bg-[var(--paper-bg)]"
-                  style={{ perspective: '2200px' }}
+                  style={{ perspective: '2400px', transformStyle: 'preserve-3d' }}
                 >
                   {/* Left Page (even page number bottom-left) */}
                   <div className="relative h-full overflow-hidden border-r border-[#595366]/24 page-shadow-left">
                     {leftPage}
+                    {staticLeftNum > 0 && <BuiltInSpreadDecor spread={staticLeftNum} side="left" />}
                     {activeFlip?.dir === 'next' && (
                       <div
                         key={`shadow-l-${activeFlip.key}`}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#27272B]/28 via-[#27272B]/8 to-transparent animate-leaf-shadow z-20"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#27272B]/32 via-[#27272B]/10 to-transparent animate-leaf-shadow z-20"
                         aria-hidden="true"
                       />
                     )}
-                    <button
-                      type="button"
-                      onClick={onPrev}
-                      aria-label="Previous spread"
-                      className="absolute inset-y-0 left-0 w-9 z-30 cursor-w-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-r from-[#27272B]/10 to-transparent"
-                    />
+                    {coverSwinging && (
+                      <div
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#27272B]/40 via-[#27272B]/12 to-transparent animate-cover-shadow z-20"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {bookMode === 'turn' && (
+                      <button
+                        type="button"
+                        onClick={onPrev}
+                        aria-label="Previous spread"
+                        className="absolute inset-y-0 left-0 w-9 z-30 cursor-w-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-r from-[#27272B]/12 to-transparent"
+                      />
+                    )}
                   </div>
 
                   {/* Center Spine Crease Shadow & Binding Thread */}
@@ -443,75 +834,172 @@ export function PassportBook({
                   {/* Right Page (odd page number bottom-right) */}
                   <div className="relative h-full overflow-hidden page-shadow-right">
                     {rightPage}
+                    {staticRightNum > 0 && <BuiltInSpreadDecor spread={staticRightNum} side="right" />}
                     {activeFlip?.dir === 'prev' && (
                       <div
                         key={`shadow-r-${activeFlip.key}`}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#27272B]/28 via-[#27272B]/8 to-transparent animate-leaf-shadow z-20"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#27272B]/32 via-[#27272B]/10 to-transparent animate-leaf-shadow z-20"
                         aria-hidden="true"
                       />
                     )}
-                    {spread < TOTAL_SPREADS - 1 && (
+                    {bookMode === 'turn' && spread < TOTAL_SPREADS - 1 && (
                       <button
                         type="button"
                         onClick={onNext}
                         aria-label="Next spread"
-                        className="absolute inset-y-0 right-0 w-9 z-30 cursor-e-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-l from-[#27272B]/10 to-transparent"
+                        className="absolute inset-y-0 right-0 w-9 z-30 cursor-e-resize opacity-0 hover:opacity-100 transition-opacity bg-gradient-to-l from-[#27272B]/12 to-transparent"
                       />
                     )}
                   </div>
 
-                  {/* Live 3D Turning Paper Leaf anchored directly on the center spine */}
-                  {activeFlip && activeFlip.dir === 'next' && (
+                  {/* Live 3D Hinged Front Cover Swing (0 -> 1, just like the video!) */}
+                  {coverSwinging && (
                     <div
-                      key={`leaf-next-${activeFlip.key}`}
-                      className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-1/2 z-40 book-leaf-3d animate-turn-next"
+                      className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-1/2 z-50 book-leaf-3d animate-cover-swing"
                       style={{ transformOrigin: 'left center' }}
                       aria-hidden="true"
                     >
-                      {/* Front of lifting leaf: previous right page */}
-                      <div className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-l border-[#27272B]/12 page-shadow-right shadow-[6px_0_24px_-6px_rgba(39,39,43,0.32)]">
-                        {renderRightPage(activeFlip.from)}
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-front-shade" />
+                      {/* Front side of swinging cover: Skate Byrne cover cutout */}
+                      <div className="book-leaf-face absolute inset-0 overflow-hidden bg-[#faf9fc] rounded-r-[10px] shadow-[8px_0_30px_rgba(39,39,43,0.34)] flex items-center justify-center">
+                        <img
+                          src="/assets/aistudio/IMG_20261227_004715__1__9389b252.png"
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          className="w-[104%] h-[104%] object-cover"
+                        />
                       </div>
-                      {/* Back of leaf landing on left: new left page */}
+                      {/* Inside front cover lining */}
                       <div
-                        className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-r border-[#27272B]/18 page-shadow-left shadow-[-6px_0_24px_-6px_rgba(39,39,43,0.32)]"
+                        className="book-leaf-face absolute inset-0 overflow-hidden rounded-l-[10px] leather-cover border-r border-[#27272B]/20 flex items-center justify-center"
                         style={{ transform: 'rotateY(180deg)' }}
                       >
-                        {renderLeftPage(activeFlip.to)}
-                        <div className="absolute inset-0 bg-gradient-to-l from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-back-shade" />
+                        <div className="w-[88%] h-[90%] border border-dashed border-white/40 rounded-[6px] flex items-center justify-center">
+                          <span className="font-hand text-[26px] text-white/85">
+                            Passport 2026
+                          </span>
+                        </div>
                       </div>
                     </div>
                   )}
 
-                  {activeFlip && activeFlip.dir === 'prev' && (
-                    <div
-                      key={`leaf-prev-${activeFlip.key}`}
-                      className="pointer-events-none absolute top-0 bottom-0 left-0 w-1/2 z-40 book-leaf-3d animate-turn-prev"
-                      style={{ transformOrigin: 'right center' }}
-                      aria-hidden="true"
-                    >
-                      {/* Front of lifting leaf: previous left page */}
-                      <div className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-r border-[#27272B]/12 page-shadow-left shadow-[-6px_0_24px_-6px_rgba(39,39,43,0.32)]">
+                  {/* Animated Curved Multi-Slice Leaf Turn (click / arrow keys) */}
+                  {activeFlip &&
+                    activeFlip.dir === 'next' &&
+                    renderCurvedLeaf(
+                      'next',
+                      <>
+                        {renderRightPage(activeFlip.from)}
+                        <BuiltInSpreadDecor spread={activeFlip.from} side="right" />
+                      </>,
+                      <>
+                        {renderLeftPage(activeFlip.to)}
+                        <BuiltInSpreadDecor spread={activeFlip.to} side="left" />
+                      </>,
+                      `leaf-next-${activeFlip.key}`,
+                      null
+                    )}
+
+                  {activeFlip &&
+                    activeFlip.dir === 'prev' &&
+                    renderCurvedLeaf(
+                      'prev',
+                      <>
                         {renderLeftPage(activeFlip.from)}
-                        <div className="absolute inset-0 bg-gradient-to-l from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-front-shade" />
-                      </div>
-                      {/* Back of leaf landing on right: new right page */}
-                      <div
-                        className="book-leaf-face absolute inset-0 overflow-hidden bg-[var(--paper-bg)] border-l border-[#27272B]/18 page-shadow-right shadow-[6px_0_24px_-6px_rgba(39,39,43,0.32)]"
-                        style={{ transform: 'rotateY(180deg)' }}
-                      >
+                        <BuiltInSpreadDecor spread={activeFlip.from} side="left" />
+                      </>,
+                      <>
                         {renderRightPage(activeFlip.to)}
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#27272B]/35 via-[#27272B]/10 to-transparent animate-leaf-back-shade" />
-                      </div>
-                    </div>
-                  )}
+                        <BuiltInSpreadDecor spread={activeFlip.to} side="right" />
+                      </>,
+                      `leaf-prev-${activeFlip.key}`,
+                      null
+                    )}
+
+                  {/* Live Interactive Drag-to-Curl Leaf */}
+                  {effectiveDrag &&
+                    effectiveDrag.dir === 'next' &&
+                    spread < TOTAL_SPREADS - 1 &&
+                    renderCurvedLeaf(
+                      'next',
+                      <>
+                        {renderRightPage(spread)}
+                        <BuiltInSpreadDecor spread={spread} side="right" />
+                      </>,
+                      <>
+                        {renderLeftPage(spread + 1)}
+                        <BuiltInSpreadDecor spread={spread + 1} side="left" />
+                      </>,
+                      'drag-next',
+                      effectiveDrag.progress
+                    )}
+
+                  {effectiveDrag &&
+                    effectiveDrag.dir === 'prev' &&
+                    spread > 1 &&
+                    renderCurvedLeaf(
+                      'prev',
+                      <>
+                        {renderLeftPage(spread)}
+                        <BuiltInSpreadDecor spread={spread} side="left" />
+                      </>,
+                      <>
+                        {renderRightPage(spread - 1)}
+                        <BuiltInSpreadDecor spread={spread - 1} side="right" />
+                      </>,
+                      'drag-prev',
+                      effectiveDrag.progress
+                    )}
                 </div>
 
                 {/* Right Layered Paper Edge Stack */}
-                <div className="w-[11px] shrink-0 h-full rounded-r-[9px] paper-stack-right" aria-hidden="true" />
+                <div
+                  className="shrink-0 h-full rounded-r-[9px] paper-stack-right transition-[width] duration-300"
+                  style={{ width: `${rightStackWidth}px` }}
+                  aria-hidden="true"
+                />
               </div>
             </div>
+
+            {/* Interactive User-Placed Junk-Journal Scraps (CAN hang right over edges of the book!) */}
+            {spreadScraps.map((item) => {
+              const def = getScrapDef(item.scrapId);
+              if (!def) return null;
+              const isSelected = selectedScrapId === item.uid && bookMode === 'stick';
+              return (
+                <div
+                  key={item.uid}
+                  onPointerDown={(e) => handleScrapPointerDown(e, item)}
+                  onPointerMove={handleScrapPointerMove}
+                  onPointerUp={handleScrapPointerUp}
+                  onPointerCancel={handleScrapPointerUp}
+                  onClick={(e) => {
+                    if (bookMode === 'stick') {
+                      e.stopPropagation();
+                      onSelectScrap?.(item.uid);
+                    }
+                  }}
+                  style={{
+                    left: `${item.xPct}%`,
+                    top: `${item.yPct}%`,
+                    width: `${def.defaultW}px`,
+                    height: `${def.defaultH}px`,
+                    zIndex: 50 + item.zIndex,
+                    transform: `translate(-50%, -50%) rotate(${item.rotation}deg) scale(${item.scale})`,
+                  }}
+                  className={`absolute transition-shadow ${
+                    bookMode === 'stick'
+                      ? 'cursor-grab active:cursor-grabbing pointer-events-auto touch-none'
+                      : 'pointer-events-none'
+                  } ${
+                    isSelected
+                      ? 'ring-2 ring-dashed ring-[#6A30FE] ring-offset-2 ring-offset-transparent rounded-[3px] shadow-lg'
+                      : ''
+                  }`}
+                >
+                  <ScrapPieceGraphic scrapId={item.scrapId} />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
